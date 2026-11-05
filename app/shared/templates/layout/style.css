@@ -1,5 +1,7 @@
 .shell {
   --sidebar-width: 15rem;
+  --sidebar-accent: var(--accent-soft);
+  --sidebar-accent-foreground: var(--accent-deep);
 }
 
 .shell-brand {

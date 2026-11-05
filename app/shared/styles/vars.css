@@ -14,8 +14,9 @@
     --accent: var(--brand-600);
     --accent-deep: var(--brand-700);
     --accent-soft: var(--brand-50);
-    --accent-ink: #ffffff;
+    --accent-ink: var(--white);
     --accent-edge: var(--brand-200);
+    --item-selected: var(--brand-100);
     --link-c: 0.123;
     --link-h: 48;
   }
@@ -27,6 +28,8 @@
       --accent-soft: var(--brand-900);
       --accent-ink: var(--brand-950);
       --accent-edge: var(--brand-700);
+      --item-selected: var(--accent-soft);
+      --focus: var(--accent);
     }
   }
 
@@ -36,5 +39,7 @@
     --accent-soft: var(--brand-900);
     --accent-ink: var(--brand-950);
     --accent-edge: var(--brand-700);
+    --item-selected: var(--accent-soft);
+    --focus: var(--accent);
   }
 }
