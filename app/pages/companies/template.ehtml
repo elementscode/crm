@@ -1,11 +1,16 @@
 import "./style.css";
 import { LiveView } from "@elements/app";
+import { DataTable, DataTableColumn, RowAction } from "@elements/ui/data-table";
+import { Alert } from "@elements/ui/alert";
+import { Empty } from "@elements/ui/empty";
+import { Button } from "@elements/ui/button";
+import { AlertDialog, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@elements/ui/alert-dialog";
 import { Layout } from "#app/shared/templates/layout";
 import { Me } from "#app/shared/services/auth";
 import { Company } from "#app/shared/services/companies";
 import { Contact } from "#app/shared/services/contacts";
 import { Deal } from "#app/shared/services/deals";
-import { formatCompactMoney, initials, isOpen } from "#app/shared/services/format";
+import { formatCompactMoney, isOpen } from "#app/shared/services/format";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
 
 interface CompanyForm {
@@ -24,12 +29,38 @@ export function openValue(deals: Deal[], companyId: string): number {
   return deals.filter((d) => d.companyId === companyId && isOpen(d.stage)).reduce((s, d) => s + d.value, 0);
 }
 
-function shown(companies: LiveView<Company>, q: string): Company[] {
-  let needle = q.trim().toLowerCase();
+interface Removal {
+  open: boolean;
+  company: Company | null;
+}
 
-  return companies
-    .filter((c) => !needle || [c.name, c.domain, c.industry].some((v) => v.toLowerCase().includes(needle)))
-    .sort((a, b) => a.name.localeCompare(b.name));
+export interface CompanyRow extends Company {
+  contactCount: number;
+  dealCount: number;
+  openValue: number;
+}
+
+/** Each company with its contact and deal counts and its open pipeline. */
+export function companyRows(companies: Company[], contacts: Contact[], deals: Deal[]): CompanyRow[] {
+  return companies.map((c) => ({
+    ...c,
+    contactCount: contacts.filter((x) => x.companyId === c.id).length,
+    dealCount: deals.filter((d) => d.companyId === c.id).length,
+    openValue: openValue(deals, c.id),
+  }));
+}
+
+export const COMPANY_COLUMNS: DataTableColumn[] = [
+  { key: "name", header: "Company", rowHeader: true, cell: (c) => ({ text: c.name, href: "/companies/" + c.id }) },
+  { key: "domain", header: "Website" },
+  { key: "industry", header: "Industry" },
+  { key: "contactCount", header: "Contacts", type: "number" },
+  { key: "dealCount", header: "Deals", type: "number" },
+  { key: "openValue", header: "Open value", type: "number", align: "end", cell: (c) => formatCompactMoney(c.openValue) },
+];
+
+function deleteAction(removal: Removal): RowAction[] {
+  return [{ id: "delete", label: "Delete", icon: "trash", variant: "danger", inline: true, onSelect: (row) => Object.assign(removal, { open: true, company: row as Company }) }];
 }
 
 function onCreate(form: CompanyForm, companies: LiveView<Company>) {
@@ -48,10 +79,14 @@ function onCreate(form: CompanyForm, companies: LiveView<Company>) {
   }
 }
 
-function onDelete(companies: LiveView<Company>, c: Company) {
-  if (confirm(`Delete ${c.name}? Its contacts and deals stay, without a company.`)) {
+function onDelete(companies: LiveView<Company>, removal: Removal) {
+  let c = removal.company && companies.get(removal.company.id);
+
+  if (c) {
     companies.delete(c);
   }
+
+  removal.company = null;
 }
 
 <html lang="en" class="page-companies" (
@@ -60,7 +95,7 @@ function onDelete(companies: LiveView<Company>, c: Company) {
   contacts: LiveView<Contact>,
   deals: LiveView<Deal>,
   private form: CompanyForm = emptyForm(false),
-  private q: string = "",
+  private removal: Removal = { open: false, company: null },
 )>
   <head>
     <title>Companies · dealwren</title>
@@ -74,13 +109,13 @@ function onDelete(companies: LiveView<Company>, c: Company) {
           <h1>Companies</h1>
           <p class="lede">{companies.length} accounts.</p>
         </div>
-        <button class="is-primary" onclick={() => form.open = !form.open}>New company</button>
+        <Button variant="primary" onclick={() => form.open = !form.open}>New company</Button>
       </header>
 
       <div e:if={form.open} class="card new-form">
         <div class="card-body">
           <form class="is-grid" onsubmit={() => onCreate(form, companies)}>
-            <p e:if={form.error} class="callout is-danger is-full" role="alert">{form.error}</p>
+            <Alert e:if={form.error} variant="danger" class="is-full" description={form.error} />
 
             <div class="field">
               <label for="co-name">Name</label>
@@ -98,54 +133,35 @@ function onDelete(companies: LiveView<Company>, c: Company) {
             </div>
 
             <div class="new-form-actions row">
-              <button type="button" class="is-ghost" onclick={() => form.open = false}>Done</button>
-              <button type="submit" class="is-primary">Add company</button>
+              <Button variant="ghost" onclick={() => form.open = false}>Done</Button>
+              <Button type="submit" variant="primary">Add company</Button>
             </div>
           </form>
         </div>
       </div>
 
-      <div class="list-tools">
-        <input type="search" value={q} placeholder="Search companies…" aria-label="Search companies">
-      </div>
+      <DataTable data={companyRows(companies.filter(() => true), contacts.filter(() => true), deals.filter(() => true))}
+                 columns={COMPANY_COLUMNS}
+                 label="Companies"
+                 rowId={(c) => c.id}
+                 sorting={[{ id: "name", desc: false }]}
+                 searchPlaceholder="Search companies…"
+                 actions={me.role === "owner" ? deleteAction(removal) : []}
+                 pagination={false}
+                 filterable={false}
+                 groupable={false}
+                 exportable={false}>
+        <Empty slot="empty" description="No companies match." />
+      </DataTable>
 
-      <div class="card list-card">
-        <table class="list-table">
-          <thead>
-            <tr>
-              <th>Company</th>
-              <th class="is-wide-only">Industry</th>
-              <th class="num is-wide-only">Contacts</th>
-              <th class="num is-wide-only">Deals</th>
-              <th class="num">Open value</th>
-              <th e:if={me.role === "owner"}><span class="sr-only">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr e:for={c of shown(companies, q)}>
-              <td>
-                <a class="list-name" href={"/companies/" + c.id}>
-                  <span class="co-mark">{initials(c.name)}</span>
-                  <span>
-                    {c.name}
-                    <span e:if={c.domain} class="list-sub" style={{ display: "block", "font-weight": "400" }}>{c.domain}</span>
-                  </span>
-                </a>
-              </td>
-              <td class="list-sub is-wide-only">{c.industry}</td>
-              <td class="num is-wide-only">{contacts.filter((x) => x.companyId === c.id).length}</td>
-              <td class="num is-wide-only">{deals.filter((d) => d.companyId === c.id).length}</td>
-              <td class="num money">{formatCompactMoney(openValue(deals.filter(() => true), c.id))}</td>
-              <td e:if={me.role === "owner"} class="list-actions">
-                <button class="is-ghost is-sm icon-button" title={"Delete " + c.name} aria-label={"Delete " + c.name} onclick={() => onDelete(companies, c)}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <p e:if={shown(companies, q).length === 0} class="empty-note">No companies match.</p>
-      </div>
+      <AlertDialog open={removal.open}
+                   title={`Delete ${removal.company?.name ?? "this company"}?`}
+                   description="Its contacts and deals stay, without a company.">
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction variant="danger" onclick={() => onDelete(companies, removal)}>Delete</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialog>
     </Layout>
   </body>
 </html>
