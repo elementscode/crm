@@ -30,6 +30,7 @@
       --accent-edge: var(--brand-700);
       --item-selected: var(--accent-soft);
       --focus: var(--accent);
+      --link: var(--accent);
     }
   }
 
@@ -41,5 +42,6 @@
     --accent-edge: var(--brand-700);
     --item-selected: var(--accent-soft);
     --focus: var(--accent);
+    --link: var(--accent);
   }
 }
