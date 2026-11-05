@@ -14,12 +14,6 @@
   gap: var(--space-4);
 }
 
-.person .avatar {
-  width: 3.5rem;
-  height: 3.5rem;
-  font-size: var(--text-lg);
-}
-
 .person h1 {
   margin: 0;
   font-size: var(--text-3xl);
@@ -46,10 +40,6 @@
 .card-head h2 {
   margin: 0;
   font-size: var(--text-md);
-}
-
-.contact-edit textarea {
-  min-height: 7rem;
 }
 
 .contact-edit-actions {
