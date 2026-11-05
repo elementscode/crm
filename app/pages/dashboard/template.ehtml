@@ -1,5 +1,8 @@
 import "./style.css";
 import { Avatar } from "@elements/ui/avatar";
+import { BarChart } from "@elements/ui/chart-bar";
+import type { ChartConfig } from "@elements/ui/chart";
+import { Empty } from "@elements/ui/empty";
 import { LiveView } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { TaskList } from "#app/shared/templates/task-list";
@@ -63,12 +66,27 @@ function openDeals(deals: LiveView<Deal>): Deal[] {
   return deals.filter((d) => isOpen(d.stage));
 }
 
-function pct(value: number, max: number): string {
-  return max > 0 ? `${(value / max) * 100}%` : "0%";
+/** Open and won stages draw in the accent; lost is muted. */
+export const STAGE_CHART: ChartConfig = {
+  value: { label: "Value", color: "var(--accent)" },
+  lost: { label: "Lost", color: "var(--neutral-300)" },
+};
+
+const REP_CHART: ChartConfig = {
+  count: { label: "Open deals", color: "var(--accent)" },
+};
+
+/** A row per stage: its value under value, or under lost for the lost stage. */
+export function stageRows(totals: StageTotal[]): Record<string, string | number>[] {
+  return totals.map((t) => ({ name: STAGE_LABELS[t.stage], [t.stage === "lost" ? "lost" : "value"]: t.value, count: t.count }));
 }
 
-function maxOf(values: number[]): number {
-  return Math.max(0, ...values);
+function compactLabel(v: unknown): string {
+  return v ? formatCompactMoney(Number(v)) : "";
+}
+
+function repRows(reps: RepLoad[]): Record<string, string | number>[] {
+  return reps.map((r) => ({ name: r.name.split(" ")[0], count: r.count, value: r.value }));
 }
 
 function recent(activities: LiveView<Activity>): Activity[] {
@@ -148,19 +166,17 @@ function dueNow(tasks: LiveView<Task>): number {
             <span class="muted">USD</span>
           </div>
           <div class="card-body">
-            <ul class="bars" role="list">
-              <li e:for={row of stageTotals(deals.filter(() => true))}
-                  e:key={(row: StageTotal) => row.stage}
-                  class={["bar-row", "stage-" + row.stage]}
-                  title={`${STAGE_LABELS[row.stage]}: ${formatMoney(row.value)} in ${row.count} ${row.count === 1 ? "deal" : "deals"}`}>
-                <span class="bar-label"><span class="stage-dot"></span>{STAGE_LABELS[row.stage]}</span>
-                <span class="bar-track">
-                  <span class={["bar", row.stage === "lost" && "is-muted"]}
-                        style={{ width: `calc((100% - 5rem) * ${row.value} / ${maxOf(stageTotals(deals.filter(() => true)).map((r) => r.value)) || 1})` }}></span>
-                  <span class="bar-value">{formatCompactMoney(row.value)}</span>
-                </span>
-              </li>
-            </ul>
+            <BarChart data={stageRows(stageTotals(deals.filter(() => true)))}
+                      config={STAGE_CHART}
+                      x="name"
+                      stack="normal"
+                      orientation="horizontal"
+                      grid={false}
+                      label="Pipeline value by stage"
+                      class="dash-chart is-stages"
+                      tooltip={{ formatter: (v, key, row) => `${formatMoney(Number(v))} in ${row.count} ${row.count === 1 ? "deal" : "deals"}` }}
+                      maxBarSize={20}
+                      labels={{ position: "right", formatter: compactLabel }} />
           </div>
         </section>
 
@@ -170,18 +186,16 @@ function dueNow(tasks: LiveView<Task>): number {
             <span class="muted">count · value</span>
           </div>
           <div class="card-body">
-            <ul class="bars" role="list">
-              <li e:for={rep of openPerRep(deals.filter(() => true), members)}
-                  class="bar-row"
-                  title={`${rep.name}: ${rep.count} open, ${formatMoney(rep.value)}`}>
-                <span class="bar-label"><Avatar size="sm" fallback={initials(rep.name)} />{rep.name.split(" ")[0]}</span>
-                <span class="bar-track">
-                  <span class="bar"
-                        style={{ width: `calc((100% - 8rem) * ${rep.count} / ${maxOf(openPerRep(deals.filter(() => true), members).map((r) => r.count)) || 1})` }}></span>
-                  <span class="bar-value">{rep.count} open<span class="muted">· {formatCompactMoney(rep.value)}</span></span>
-                </span>
-              </li>
-            </ul>
+            <BarChart data={repRows(openPerRep(deals.filter(() => true), members))}
+                      config={REP_CHART}
+                      x="name"
+                      orientation="horizontal"
+                      grid={false}
+                      label="Open deals per rep"
+                      class="dash-chart is-reps"
+                      tooltip={{ formatter: (v, key, row) => `${v} open, ${formatMoney(Number(row.value))}` }}
+                      maxBarSize={20}
+                      labels={{ position: "right", formatter: (v, row) => `${v} open · ${formatCompactMoney(Number(row.value))}` }} />
           </div>
         </section>
 
@@ -204,7 +218,7 @@ function dueNow(tasks: LiveView<Task>): number {
                 </span>
               </li>
             </ol>
-            <p e:else class="empty-note">No activity yet.</p>
+            <Empty e:else description="No activity yet." />
           </div>
         </section>
 

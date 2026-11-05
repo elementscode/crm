@@ -1,5 +1,5 @@
 import { test, equal } from "@elements/app";
-import { stageTotals, openPerRep, wonThisMonth } from "./template";
+import { stageTotals, stageRows, openPerRep, wonThisMonth } from "./template";
 import { Deal } from "#app/shared/services/deals";
 import { Member } from "#app/shared/services/team";
 
@@ -40,5 +40,11 @@ test("dashboard", () => {
 
   test("won this month is this calendar month only", () => {
     equal(wonThisMonth(deals, new Date(2026, 8, 30)).map((d) => d.value), [1000]);
+  });
+
+  test("the stage chart draws lost apart from the rest", () => {
+    let rows = stageRows([{ stage: "lead", value: 5, count: 1 }, { stage: "lost", value: 9, count: 2 }]);
+
+    equal(rows, [{ name: "Lead", value: 5, count: 1 }, { name: "Lost", lost: 9, count: 2 }]);
   });
 });

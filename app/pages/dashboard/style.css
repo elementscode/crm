@@ -65,67 +65,17 @@ a.stat:hover {
   gap: var(--space-3);
 }
 
-.bars {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.dash-chart {
+  width: 100%;
+  aspect-ratio: auto;
 }
 
-.bar-row {
-  display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 2rem;
-  border-radius: var(--radius-sm);
+.dash-chart.is-stages {
+  height: 14rem;
 }
 
-.bar-row:hover {
-  background: var(--bg-soft);
-}
-
-.bar-label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  overflow: hidden;
-  font-size: var(--text-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.bar-track {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.bar {
-  flex: none;
-  height: 1.25rem;
-  min-width: 2px;
-  border-radius: 0 4px 4px 0;
-  background: var(--accent);
-  transition: width var(--duration-slow) var(--ease-out);
-}
-
-.bar.is-muted {
-  background: var(--neutral-300);
-}
-
-.bar-value {
-  flex: none;
-  color: var(--ink);
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.bar-value .muted {
-  margin-inline-start: var(--space-1);
+.dash-chart.is-reps {
+  height: 8rem;
 }
 
 .feed {
@@ -207,9 +157,5 @@ a.stat:hover {
 
   .stat-value {
     font-size: var(--text-2xl);
-  }
-
-  .bar-row {
-    grid-template-columns: 6rem minmax(0, 1fr);
   }
 }
