@@ -1,5 +1,12 @@
 import "./style.css";
 import { LiveView } from "@elements/app";
+import { Checkbox } from "@elements/ui/checkbox";
+import { Button } from "@elements/ui/button";
+import { Input } from "@elements/ui/input";
+import { DatePicker } from "@elements/ui/date-picker";
+import { NativeSelect } from "@elements/ui/native-select";
+import { Alert } from "@elements/ui/alert";
+import { Empty } from "@elements/ui/empty";
 import { Me } from "#app/shared/services/auth";
 import { Task } from "#app/shared/services/tasks";
 import { Member } from "#app/shared/services/team";
@@ -63,8 +70,8 @@ function onAdd(form: TaskForm, tasks: LiveView<Task>, target: TaskTarget, member
   }
 }
 
-function onToggle(tasks: LiveView<Task>, task: Task) {
-  tasks.update({ ...task, done: !task.done });
+function onToggle(tasks: LiveView<Task>, task: Task, done: boolean) {
+  tasks.update({ ...task, done });
 }
 
 <TaskList (
@@ -80,7 +87,7 @@ function onToggle(tasks: LiveView<Task>, task: Task) {
   <div class="stack">
     <ul e:if={tasks.filter(only).length > 0} class="task-list stack">
       <li e:for={task of tasks.filter(only).sort(byDue)} class={["task-row", task.done && "is-done"]}>
-        <input type="checkbox" checked={task.done} aria-label="Done" onchange={() => onToggle(tasks, task)}>
+        <Checkbox checked={task.done} attrs={{ "aria-label": "Done" }} onCheckedChange={(on) => onToggle(tasks, task, on)} />
         <div class="task-body">
           <span class="task-title">{task.title}</span>
           <span class="task-meta">
@@ -90,23 +97,23 @@ function onToggle(tasks: LiveView<Task>, task: Task) {
             <a e:if={showTarget && task.contactId} href={"/contacts/" + task.contactId}>{task.contactName}</a>
           </span>
         </div>
-        <button e:if={me.role === "owner"} class="is-ghost is-sm task-remove" title="Delete task" aria-label="Delete task" onclick={() => tasks.delete(task)}>
+        <Button e:if={me.role === "owner"} variant="ghost" size="sm" icon label="Delete task" class="task-remove" attrs={{ title: "Delete task" }} onclick={() => tasks.delete(task)}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        </button>
+        </Button>
       </li>
     </ul>
 
-    <p e:else class="empty-note">{empty}</p>
+    <Empty e:else description={empty} class="task-empty" />
 
     <form e:if={target} class="task-add" onsubmit={() => onAdd(form, tasks, target!, members)}>
-      <p e:if={form.error} class="callout is-danger" role="alert">{form.error}</p>
+      <Alert e:if={form.error} variant="danger" description={form.error} />
       <div class="task-add-row">
-        <input class="task-add-title" value={form.title} placeholder="Add a follow-up…" aria-label="Follow-up">
-        <button type="submit">Add</button>
-        <input type="date" value={form.dueOn} aria-label="Due date" required>
-        <select class="task-add-owner" value={form.ownerId} aria-label="Assigned to">
+        <Input class="task-add-title" value={form.title} placeholder="Add a follow-up…" attrs={{ "aria-label": "Follow-up" }} />
+        <Button type="submit">Add</Button>
+        <DatePicker value={form.dueOn} label="Due date" format={{ dateStyle: "medium" }} block required />
+        <NativeSelect class="task-add-owner" value={form.ownerId} block attrs={{ "aria-label": "Assigned to" }}>
           <option e:for={m of members} value={m.id}>{m.name}</option>
-        </select>
+        </NativeSelect>
       </div>
     </form>
   </div>
