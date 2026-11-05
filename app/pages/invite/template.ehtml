@@ -1,4 +1,6 @@
 import "./style.css";
+import { Alert } from "@elements/ui/alert";
+import { Button } from "@elements/ui/button";
 import { redirect } from "@elements/app";
 import { acceptInvite, MIN_PASSWORD } from "#app/shared/services/auth";
 import { Mark } from "#app/shared/templates/mark";
@@ -44,14 +46,14 @@ function onSubmit(form: AcceptForm, token: string) {
             <div e:if={!email} class="stack">
               <h1 class="signin-title">This invite has expired</h1>
               <p class="muted">It was already used or is more than 14 days old. Ask your team's owner to send a new one.</p>
-              <a class="button" href="/signin">Go to sign in</a>
+              <Button href="/signin">Go to sign in</Button>
             </div>
 
             <form e:else class="stack" onsubmit={() => onSubmit(form, token)}>
               <h1 class="signin-title">Join your team</h1>
               <p class="muted">{invitedBy} invited <strong>{email}</strong>. Pick a name and password to finish.</p>
 
-              <p e:if={form.error} class="callout is-danger" role="alert">{form.error}</p>
+              <Alert e:if={form.error} variant="danger" description={form.error} />
 
               <input type="email" name="email" value={email} autocomplete="username" hidden readonly>
 
@@ -66,7 +68,7 @@ function onSubmit(form: AcceptForm, token: string) {
                 <p class="hint">At least {MIN_PASSWORD} characters.</p>
               </div>
 
-              <button type="submit" class={["is-primary is-block", form.busy && "is-loading"]} disabled={form.busy}>Join the team</button>
+              <Button type="submit" variant="primary" block loading={form.busy}>Join the team</Button>
             </form>
           </div>
         </div>

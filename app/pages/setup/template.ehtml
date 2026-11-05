@@ -1,4 +1,6 @@
 import "./style.css";
+import { Alert } from "@elements/ui/alert";
+import { Button } from "@elements/ui/button";
 import { redirect } from "@elements/app";
 import { setupOwner, MIN_PASSWORD } from "#app/shared/services/auth";
 import { Mark } from "#app/shared/templates/mark";
@@ -43,7 +45,7 @@ function onSubmit(form: SetupForm) {
               <h1 class="signin-title">Set up your team</h1>
               <p class="muted">You'll be the owner. Invite your reps next.</p>
 
-              <p e:if={form.error} class="callout is-danger" role="alert">{form.error}</p>
+              <Alert e:if={form.error} variant="danger" description={form.error} />
 
               <div class="field">
                 <label for="name">Your name</label>
@@ -61,7 +63,7 @@ function onSubmit(form: SetupForm) {
                 <p class="hint">At least {MIN_PASSWORD} characters.</p>
               </div>
 
-              <button type="submit" class={["is-primary is-block", form.busy && "is-loading"]} disabled={form.busy}>Create team</button>
+              <Button type="submit" variant="primary" block loading={form.busy}>Create team</Button>
             </form>
           </div>
         </div>

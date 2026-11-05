@@ -1,4 +1,7 @@
 import "./style.css";
+import { Alert } from "@elements/ui/alert";
+import { Button } from "@elements/ui/button";
+import { Badge } from "@elements/ui/badge";
 import { Avatar } from "@elements/ui/avatar";
 import { redirect } from "@elements/app";
 import { signin } from "#app/shared/services/auth";
@@ -61,7 +64,7 @@ function onUseLogin(form: SigninForm, login: DemoLogin) {
             <form class="stack" onsubmit={() => onSubmit(form)}>
               <h1 class="signin-title">Sign in</h1>
 
-              <p e:if={form.error} class="callout is-danger" role="alert">{form.error}</p>
+              <Alert e:if={form.error} variant="danger" description={form.error} />
 
               <div class="field">
                 <label for="email">Email</label>
@@ -86,9 +89,7 @@ function onUseLogin(form: SigninForm, login: DemoLogin) {
                        required>
               </div>
 
-              <button type="submit" class={["is-primary is-block", form.busy && "is-loading"]} disabled={form.busy}>
-                Sign in
-              </button>
+              <Button type="submit" variant="primary" block loading={form.busy}>Sign in</Button>
             </form>
           </div>
         </div>
@@ -106,7 +107,7 @@ function onUseLogin(form: SigninForm, login: DemoLogin) {
                 <span class="signin-login-name">{login.name}</span>
                 <span class="signin-login-cred">{login.email} · {login.password}</span>
               </span>
-              <span class={["pill", login.role === "owner" && "is-accent"]}>{login.role}</span>
+              <Badge variant={login.role === "owner" ? "accent" : "outline"}>{login.role}</Badge>
             </button>
           </div>
         </section>
