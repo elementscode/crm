@@ -31,25 +31,3 @@
 .muted {
   color: var(--ink-soft);
 }
-
-.empty-note {
-  margin: 0;
-  padding: var(--space-6) var(--space-4);
-  text-align: center;
-  color: var(--ink-soft);
-  font-size: var(--text-sm);
-}
-
-a.tab {
-  text-decoration: none;
-}
-
-/* Small buttons keep a finger-sized hit area on a phone. */
-@media (max-width: 48rem) {
-  button.is-sm,
-  .button.is-sm,
-  .icon-button {
-    min-width: 2.5rem;
-    min-height: 2.5rem;
-  }
-}
