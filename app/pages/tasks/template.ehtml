@@ -1,5 +1,6 @@
 import "./style.css";
 import { LiveView } from "@elements/app";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@elements/ui/tabs";
 import { Layout } from "#app/shared/templates/layout";
 import { TaskList } from "#app/shared/templates/task-list";
 import { Me } from "#app/shared/services/auth";
@@ -44,32 +45,34 @@ function isDone(t: Task): boolean {
         </div>
       </header>
 
-      <div class="tab-list">
-        <a class={["tab", !everyone && "is-active"]} href="/tasks">Mine</a>
-        <a class={["tab", everyone && "is-active"]} href="/tasks?who=all">Everyone</a>
-      </div>
+      <Tabs value={everyone ? "all" : "mine"}>
+        <TabsList label="Whose tasks">
+          <TabsTrigger value="mine" href="/tasks">Mine</TabsTrigger>
+          <TabsTrigger value="all" href="/tasks?who=all">Everyone</TabsTrigger>
+        </TabsList>
 
-      <div class="task-groups">
-        <section e:if={tasks.filter(isLate).length > 0} class="card group-late">
-          <div class="card-head"><h2>Overdue</h2><span class="muted">{tasks.filter(isLate).length}</span></div>
-          <div class="card-body"><TaskList {tasks} {me} {members} showTarget={true} only={isLate} /></div>
-        </section>
-
-        <section class="card">
-          <div class="card-head"><h2>Today</h2><span class="muted">{tasks.filter(isToday).length}</span></div>
-          <div class="card-body"><TaskList {tasks} {me} {members} showTarget={true} only={isToday} empty="Nothing due today." /></div>
-        </section>
-
-        <section class="card">
-          <div class="card-head"><h2>Upcoming</h2><span class="muted">{tasks.filter(isUpcoming).length}</span></div>
-          <div class="card-body"><TaskList {tasks} {me} {members} showTarget={true} only={isUpcoming} empty="Nothing scheduled." /></div>
-        </section>
-
-        <section class="card">
-          <div class="card-head"><h2>Done</h2><span class="muted">{tasks.filter(isDone).length}</span></div>
-          <div class="card-body"><TaskList {tasks} {me} {members} showTarget={true} only={isDone} empty="Nothing ticked off yet." /></div>
-        </section>
-      </div>
+        <TabsContent value={everyone ? "all" : "mine"} class="task-groups">
+          <section e:if={tasks.filter(isLate).length > 0} class="card group-late">
+            <div class="card-head"><h2>Overdue</h2><span class="muted">{tasks.filter(isLate).length}</span></div>
+            <div class="card-body"><TaskList {tasks} {me} {members} showTarget={true} only={isLate} /></div>
+          </section>
+  
+          <section class="card">
+            <div class="card-head"><h2>Today</h2><span class="muted">{tasks.filter(isToday).length}</span></div>
+            <div class="card-body"><TaskList {tasks} {me} {members} showTarget={true} only={isToday} empty="Nothing due today." /></div>
+          </section>
+  
+          <section class="card">
+            <div class="card-head"><h2>Upcoming</h2><span class="muted">{tasks.filter(isUpcoming).length}</span></div>
+            <div class="card-body"><TaskList {tasks} {me} {members} showTarget={true} only={isUpcoming} empty="Nothing scheduled." /></div>
+          </section>
+  
+          <section class="card">
+            <div class="card-head"><h2>Done</h2><span class="muted">{tasks.filter(isDone).length}</span></div>
+            <div class="card-body"><TaskList {tasks} {me} {members} showTarget={true} only={isDone} empty="Nothing ticked off yet." /></div>
+          </section>
+        </TabsContent>
+      </Tabs>
     </Layout>
   </body>
 </html>
