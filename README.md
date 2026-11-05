@@ -4,6 +4,8 @@
 
 > Dealwren is a full-stack app built with Claude Code on Elements.
 
+Dealwren uses the `dashboard` theme from @elements/ui.
+
 Contacts, companies and deals on a drag-and-drop pipeline board, with deal timelines, follow-up tasks, a morning task email and CSV export, all live.
 
 [Run this app on your machine](https://elements.dev/demos/01a0f399-f3bb-7c53-af59-10b9fa312a32). Use this demo as inspiration, or as the starting point for your own app. Your agent creates a new app with this one as the scaffold, and you prompt it to add whatever features you want.
