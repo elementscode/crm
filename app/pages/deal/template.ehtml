@@ -1,4 +1,5 @@
 import "./style.css";
+import { Avatar } from "@elements/ui/avatar";
 import { LiveView, redirect } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { TaskList } from "#app/shared/templates/task-list";
@@ -183,7 +184,7 @@ function onDelete(deals: LiveView<Deal>, deal: Deal) {
           <a e:if={deal.companyId} href={"/companies/" + deal.companyId}>{deal.companyName}</a>
           <span e:if={deal.closeOn}>Closes {formatDay(deal.closeOn)}</span>
           <span class="row" style={{ gap: "0.4rem" }}>
-            <span class="avatar is-sm">{initials(deal.ownerName)}</span>
+            <Avatar size="sm" fallback={initials(deal.ownerName)} />
             {deal.ownerName ?? "Unassigned"}
           </span>
         </div>

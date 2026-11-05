@@ -1,4 +1,5 @@
 import "./style.css";
+import { Avatar } from "@elements/ui/avatar";
 import { LiveView } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { TaskList } from "#app/shared/templates/task-list";
@@ -173,7 +174,7 @@ function dueNow(tasks: LiveView<Task>): number {
               <li e:for={rep of openPerRep(deals.filter(() => true), members)}
                   class="bar-row"
                   title={`${rep.name}: ${rep.count} open, ${formatMoney(rep.value)}`}>
-                <span class="bar-label"><span class="avatar is-sm">{initials(rep.name)}</span>{rep.name.split(" ")[0]}</span>
+                <span class="bar-label"><Avatar size="sm" fallback={initials(rep.name)} />{rep.name.split(" ")[0]}</span>
                 <span class="bar-track">
                   <span class="bar"
                         style={{ width: `calc((100% - 8rem) * ${rep.count} / ${maxOf(openPerRep(deals.filter(() => true), members).map((r) => r.count)) || 1})` }}></span>
@@ -192,7 +193,7 @@ function dueNow(tasks: LiveView<Task>): number {
           <div class="card-body">
             <ol e:if={activities.length > 0} class="feed stack">
               <li e:for={a of recent(activities)} class={["feed-item", a.toStage && "stage-" + a.toStage]}>
-                <span class="avatar is-sm">{initials(a.authorName)}</span>
+                <Avatar size="sm" fallback={initials(a.authorName)} />
                 <span class="feed-text">
                   <span>
                     <strong>{a.authorName ?? "Someone"}</strong> {describe(a)}

@@ -1,24 +1,4 @@
-/* Pieces every dealwren page shares: avatars, stage colors, money. */
-
-.avatar {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--radius-full);
-  background: var(--accent-soft);
-  color: var(--accent-deep);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  letter-spacing: var(--tracking-wide);
-}
-
-.avatar.is-sm {
-  width: 1.5rem;
-  height: 1.5rem;
-  font-size: var(--text-2xs);
-}
+/* Pieces every dealwren page shares: stage colors, money. */
 
 .money {
   font-variant-numeric: tabular-nums;

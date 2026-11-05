@@ -1,4 +1,5 @@
 import "./style.css";
+import { Avatar } from "@elements/ui/avatar";
 import { redirect } from "@elements/app";
 import { signin } from "#app/shared/services/auth";
 import { initials } from "#app/shared/services/format";
@@ -100,7 +101,7 @@ function onUseLogin(form: SigninForm, login: DemoLogin) {
                     type="button"
                     class="signin-login"
                     onclick={() => onUseLogin(form, login)}>
-              <span class="avatar">{initials(login.name)}</span>
+              <Avatar fallback={initials(login.name)} />
               <span class="signin-login-who">
                 <span class="signin-login-name">{login.name}</span>
                 <span class="signin-login-cred">{login.email} · {login.password}</span>

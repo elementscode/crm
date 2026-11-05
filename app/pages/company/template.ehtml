@@ -1,4 +1,5 @@
 import "./style.css";
+import { Avatar } from "@elements/ui/avatar";
 import { LiveView, redirect } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { Me } from "#app/shared/services/auth";
@@ -142,7 +143,7 @@ function onDelete(companies: LiveView<Company>, c: Company) {
         <tbody>
           <tr e:for={p of contacts.sort((a, b) => a.name.localeCompare(b.name))}>
             <td>
-              <a class="list-name" href={"/contacts/" + p.id}><span class="avatar is-sm">{initials(p.name)}</span>{p.name}</a>
+              <a class="list-name" href={"/contacts/" + p.id}><Avatar size="sm" fallback={initials(p.name)} />{p.name}</a>
             </td>
             <td class="list-sub"><a e:if={p.email} href={"mailto:" + p.email}>{p.email}</a></td>
             <td class="list-sub is-wide-only">{p.phone}</td>

@@ -1,4 +1,5 @@
 import "./style.css";
+import { Avatar } from "@elements/ui/avatar";
 import { LiveView } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { Me } from "#app/shared/services/auth";
@@ -170,7 +171,7 @@ function onDelete(contacts: LiveView<Contact>, contact: Contact) {
             <tr e:for={c of shown(contacts, filters)}>
               <td>
                 <a class="list-name" href={"/contacts/" + c.id}>
-                  <span class="avatar is-sm">{initials(c.name)}</span>
+                  <Avatar size="sm" fallback={initials(c.name)} />
                   {c.name}
                 </a>
               </td>

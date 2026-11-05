@@ -1,4 +1,5 @@
 import "./style.css";
+import { Avatar } from "@elements/ui/avatar";
 import { LiveView, redirect } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { TaskList } from "#app/shared/templates/task-list";
@@ -109,7 +110,7 @@ function onDelete(contacts: LiveView<Contact>, c: Contact) {
   edit: ContactEdit,
 )>
   <header class="person row">
-    <span class="avatar">{initials(c.name)}</span>
+    <Avatar size="lg" fallback={initials(c.name)} />
     <div class="stack is-xs">
       <h1>{c.name}</h1>
       <div class="person-sub cluster">
