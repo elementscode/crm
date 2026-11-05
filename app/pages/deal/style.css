@@ -1,15 +1,5 @@
 @import "#app/shared/styles/page.css";
 
-.deal-crumb {
-  gap: var(--space-1-5);
-  color: var(--ink-soft);
-  font-size: var(--text-sm);
-}
-
-.deal-crumb a {
-  color: inherit;
-}
-
 .deal-head {
   display: flex;
   flex-wrap: wrap;

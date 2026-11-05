@@ -1,4 +1,5 @@
 import "./style.css";
+import { Breadcrumb } from "@elements/ui/breadcrumb";
 import { Avatar } from "@elements/ui/avatar";
 import { Table, TableCell } from "@elements/ui/table";
 import { Empty } from "@elements/ui/empty";
@@ -72,11 +73,7 @@ function onDelete(companies: LiveView<Company>, c: Company) {
   </head>
   <body>
     <Layout {me} active="companies">
-      <nav class="crumb row">
-        <a href="/companies">Companies</a>
-        <span>/</span>
-        <span>Company</span>
-      </nav>
+      <Breadcrumb items={[{ label: "Companies", href: "/companies" }, { label: "Company" }]} />
 
       <div e:if={!companies.get(companyId)} class="gone stack">
         <h1>This company was deleted</h1>

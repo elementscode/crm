@@ -1,4 +1,5 @@
 import "./style.css";
+import { Breadcrumb } from "@elements/ui/breadcrumb";
 import { Avatar } from "@elements/ui/avatar";
 import { NativeSelect } from "@elements/ui/native-select";
 import { DatePicker } from "@elements/ui/date-picker";
@@ -140,11 +141,7 @@ function onDelete(deals: LiveView<Deal>, deal: Deal) {
   </head>
   <body>
     <Layout {me} active="pipeline">
-      <nav class="deal-crumb row">
-        <a href="/pipeline">Pipeline</a>
-        <span>/</span>
-        <span>Deal</span>
-      </nav>
+      <Breadcrumb items={[{ label: "Pipeline", href: "/pipeline" }, { label: "Deal" }]} />
 
       <div e:if={!deals.get(dealId)} class="deal-gone stack">
         <h1>This deal was deleted</h1>

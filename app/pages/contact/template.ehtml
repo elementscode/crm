@@ -1,4 +1,5 @@
 import "./style.css";
+import { Breadcrumb } from "@elements/ui/breadcrumb";
 import { Avatar } from "@elements/ui/avatar";
 import { NativeSelect } from "@elements/ui/native-select";
 import { Textarea } from "@elements/ui/textarea";
@@ -83,11 +84,7 @@ function onDelete(contacts: LiveView<Contact>, c: Contact) {
   </head>
   <body>
     <Layout {me} active="contacts">
-      <nav class="crumb row">
-        <a href="/contacts">Contacts</a>
-        <span>/</span>
-        <span>Contact</span>
-      </nav>
+      <Breadcrumb items={[{ label: "Contacts", href: "/contacts" }, { label: "Contact" }]} />
 
       <div e:if={!contacts.get(contactId)} class="gone stack">
         <h1>This contact was deleted</h1>

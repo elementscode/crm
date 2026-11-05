@@ -1,16 +1,6 @@
 @import "#app/shared/styles/page.css";
 @import "#app/shared/styles/list.css";
 
-.crumb {
-  gap: var(--space-1-5);
-  color: var(--ink-soft);
-  font-size: var(--text-sm);
-}
-
-.crumb a {
-  color: inherit;
-}
-
 .co-head {
   display: flex;
   flex-wrap: wrap;
