@@ -1,5 +1,14 @@
 import "./style.css";
 import { Avatar } from "@elements/ui/avatar";
+import { NativeSelect } from "@elements/ui/native-select";
+import { DatePicker } from "@elements/ui/date-picker";
+import { ToggleGroup, ToggleGroupItem } from "@elements/ui/toggle-group";
+import { Textarea } from "@elements/ui/textarea";
+import { Alert } from "@elements/ui/alert";
+import { Empty } from "@elements/ui/empty";
+import { Button } from "@elements/ui/button";
+import { AlertDialog, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@elements/ui/alert-dialog";
+import { toast } from "@elements/ui/toast";
 import { LiveView, redirect } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { TaskList } from "#app/shared/templates/task-list";
@@ -17,7 +26,6 @@ export interface DealEdit {
   companyId: string;
   closeOn: string;
   ownerId: string;
-  saved: boolean;
   error: string;
 }
 
@@ -34,7 +42,6 @@ export function editFor(deal: Deal): DealEdit {
     companyId: deal.companyId ?? "",
     closeOn: deal.closeOn ?? "",
     ownerId: deal.ownerId ?? "",
-    saved: false,
     error: "",
   };
 }
@@ -104,18 +111,13 @@ function onSave(edit: DealEdit, deals: LiveView<Deal>, deal: Deal, companies: Co
       ownerName: members.find((m) => m.id === edit.ownerId)?.name ?? null,
     });
     edit.error = "";
-    edit.saved = true;
+    toast.success("Saved");
   } catch (err: any) {
     edit.error = err.message;
-    edit.saved = false;
   }
 }
 
 function onDelete(deals: LiveView<Deal>, deal: Deal) {
-  if (!confirm(`Delete "${deal.name}" and its timeline? This cannot be undone.`)) {
-    return;
-  }
-
   deals.delete(deal);
   redirect("/pipeline");
 }
@@ -147,7 +149,7 @@ function onDelete(deals: LiveView<Deal>, deal: Deal) {
       <div e:if={!deals.get(dealId)} class="deal-gone stack">
         <h1>This deal was deleted</h1>
         <p class="muted">It is no longer in the pipeline.</p>
-        <p><a class="button" href="/pipeline">Back to the pipeline</a></p>
+        <p><Button href="/pipeline">Back to the pipeline</Button></p>
       </div>
 
       <DealView e:else
@@ -192,9 +194,9 @@ function onDelete(deals: LiveView<Deal>, deal: Deal) {
 
       <label class="deal-stage-pick row">
         <span class="stage-tag"><span class="stage-dot"></span>Stage</span>
-        <select aria-label="Stage" value={deal.stage} onchange={(e) => onStageChange(e, deals, deal)}>
+        <NativeSelect value={deal.stage} attrs={{ "aria-label": "Stage" }} onchange={(e) => onStageChange(e, deals, deal)}>
           <option e:for={s of STAGES} value={s}>{STAGE_LABELS[s]}</option>
-        </select>
+        </NativeSelect>
       </label>
     </div>
 
@@ -211,16 +213,15 @@ function onDelete(deals: LiveView<Deal>, deal: Deal) {
 
       <div class="card-body stack is-lg">
         <form class="composer stack" onsubmit={() => onLog(composer, activities, deal, me)}>
-          <div class="composer-kinds row">
-            <button type="button" class={["is-sm", composer.kind === "note" && "is-active"]} onclick={() => composer.kind = "note"}>Note</button>
-            <button type="button" class={["is-sm", composer.kind === "call" && "is-active"]} onclick={() => composer.kind = "call"}>Call</button>
-            <button type="button" class={["is-sm", composer.kind === "email" && "is-active"]} onclick={() => composer.kind = "email"}>Email</button>
-          </div>
-          <textarea value={composer.body} aria-label="Activity" placeholder={composer.kind === "call" ? "What was discussed on the call?" : composer.kind === "email" ? "What did the email say?" : "Add a note for the team…"}></textarea>
+          <ToggleGroup type="single" value={composer.kind} variant="outline" size="sm" spacing={1} label="Kind" onValueChange={(v, details) => !v && details.cancel()}>
+            <ToggleGroupItem value="note">Note</ToggleGroupItem>
+            <ToggleGroupItem value="call">Call</ToggleGroupItem>
+            <ToggleGroupItem value="email">Email</ToggleGroupItem>
+          </ToggleGroup>
+          <Textarea value={composer.body} rows={3} attrs={{ "aria-label": "Activity" }} placeholder={composer.kind === "call" ? "What was discussed on the call?" : composer.kind === "email" ? "What did the email say?" : "Add a note for the team…"} />
+          <Alert e:if={composer.error} variant="danger" description={composer.error} />
           <div class="composer-foot row">
-            <span e:if={composer.error} class="text-danger text-sm" role="alert">{composer.error}</span>
-            <span e:else></span>
-            <button type="submit" class="is-primary">Log {composer.kind}</button>
+            <Button type="submit" variant="primary">Log {composer.kind}</Button>
           </div>
         </form>
 
@@ -242,7 +243,7 @@ function onDelete(deals: LiveView<Deal>, deal: Deal) {
           </li>
         </ol>
 
-        <p e:else class="empty-note">Nothing logged yet. Notes, calls, emails and stage changes land here.</p>
+        <Empty e:else variant="muted" description="Nothing logged yet. Notes, calls, emails and stage changes land here." />
       </div>
     </section>
 
@@ -264,8 +265,8 @@ function onDelete(deals: LiveView<Deal>, deal: Deal) {
           <h2>Details</h2>
         </div>
         <div class="card-body">
-          <form class="deal-edit stack" onsubmit={() => onSave(edit, deals, deal, companies, members)} oninput={() => edit.saved = false}>
-            <p e:if={edit.error} class="callout is-danger" role="alert">{edit.error}</p>
+          <form class="deal-edit stack" onsubmit={() => onSave(edit, deals, deal, companies, members)}>
+            <Alert e:if={edit.error} variant="danger" description={edit.error} />
 
             <div class="field">
               <label for="edit-name">Name</label>
@@ -279,32 +280,35 @@ function onDelete(deals: LiveView<Deal>, deal: Deal) {
 
             <div class="field">
               <label for="edit-company">Company</label>
-              <select id="edit-company" value={edit.companyId}>
+              <NativeSelect value={edit.companyId} block attrs={{ id: "edit-company" }}>
                 <option value="">No company</option>
                 <option e:for={c of companies} value={c.id}>{c.name}</option>
-              </select>
+              </NativeSelect>
             </div>
 
             <div class="field">
               <label for="edit-close">Expected close</label>
-              <input id="edit-close" type="date" value={edit.closeOn}>
+              <DatePicker value={edit.closeOn} block attrs={{ id: "edit-close" }} />
             </div>
 
             <div class="field">
               <label for="edit-owner">Owner</label>
-              <select id="edit-owner" value={edit.ownerId}>
+              <NativeSelect value={edit.ownerId} block attrs={{ id: "edit-owner" }}>
                 <option value="">Unassigned</option>
                 <option e:for={m of members} value={m.id}>{m.name}</option>
-              </select>
+              </NativeSelect>
             </div>
 
             <div class="deal-edit-actions row">
-              <button e:if={me.role === "owner"} type="button" class="is-ghost deal-delete" onclick={() => onDelete(deals, deal)}>Delete deal</button>
+              <AlertDialog e:if={me.role === "owner"} title={`Delete "${deal.name}"?`} description="Its timeline goes with it. This cannot be undone.">
+                <Button slot="trigger" variant="ghost" class="deal-delete">Delete deal</Button>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction variant="danger" onclick={() => onDelete(deals, deal)}>Delete deal</AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialog>
               <span e:else></span>
-              <span class="row" style={{ gap: "0.75rem" }}>
-                <span e:if={edit.saved} class="text-success text-sm">Saved</span>
-                <button type="submit" class="is-primary">Save</button>
-              </span>
+              <Button type="submit" variant="primary">Save</Button>
             </div>
           </form>
         </div>
