@@ -1,18 +1,17 @@
 import "./style.css";
-import { Avatar } from "@elements/ui/avatar";
+import { DataTable, DataTableColumn, RowAction } from "@elements/ui/data-table";
+import { NativeSelect } from "@elements/ui/native-select";
+import { Alert } from "@elements/ui/alert";
+import { Empty } from "@elements/ui/empty";
+import { Button } from "@elements/ui/button";
+import { AlertDialog, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@elements/ui/alert-dialog";
 import { LiveView } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { Me } from "#app/shared/services/auth";
 import { Contact } from "#app/shared/services/contacts";
 import { CompanyOption } from "#app/shared/services/companies";
 import { Member } from "#app/shared/services/team";
-import { initials } from "#app/shared/services/format";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
-
-interface Filters {
-  q: string;
-  companyId: string;
-}
 
 interface ContactForm {
   open: boolean;
@@ -24,26 +23,35 @@ interface ContactForm {
   error: string;
 }
 
+interface Removal {
+  open: boolean;
+  contact: Contact | null;
+}
+
 export function emptyContactForm(ownerId: string, companyId = "", open = false): ContactForm {
   return { open, name: "", email: "", phone: "", companyId, ownerId, error: "" };
 }
 
-export function matches(c: Contact, f: Filters): boolean {
-  let q = f.q.trim().toLowerCase();
-
-  if (f.companyId && c.companyId !== f.companyId) {
-    return false;
-  }
-
-  if (!q) {
-    return true;
-  }
-
-  return [c.name, c.email, c.phone, c.companyName ?? "", c.ownerName ?? ""].some((v) => v.toLowerCase().includes(q));
+/** The table's columns: names and companies link to their pages, and the company column filters. */
+export function contactColumns(companies: CompanyOption[]): DataTableColumn[] {
+  return [
+    { key: "name", header: "Name", rowHeader: true, cell: (c) => ({ text: c.name, href: "/contacts/" + c.id }) },
+    {
+      id: "company",
+      header: "Company",
+      value: (c) => c.companyName ?? "",
+      facet: "select",
+      options: companies.map((co) => ({ value: co.name })),
+      cell: (c) => (c.companyId ? { text: c.companyName, href: "/companies/" + c.companyId } : { text: "–", muted: true }),
+    },
+    { key: "email", header: "Email", type: "email" },
+    { key: "phone", header: "Phone", type: "phone" },
+    { id: "owner", header: "Owner", value: (c) => c.ownerName ?? "Unassigned" },
+  ];
 }
 
-function shown(contacts: LiveView<Contact>, f: Filters): Contact[] {
-  return contacts.filter((c) => matches(c, f)).sort((a, b) => a.name.localeCompare(b.name));
+function deleteAction(removal: Removal): RowAction[] {
+  return [{ id: "delete", label: "Delete", icon: "trash", variant: "danger", inline: true, onSelect: (row) => Object.assign(removal, { open: true, contact: row as Contact }) }];
 }
 
 function onCreate(form: ContactForm, contacts: LiveView<Contact>, companies: CompanyOption[], members: Member[]) {
@@ -72,10 +80,12 @@ function onCreate(form: ContactForm, contacts: LiveView<Contact>, companies: Com
   }
 }
 
-function onDelete(contacts: LiveView<Contact>, contact: Contact) {
-  if (confirm(`Delete ${contact.name}? Their follow-ups go with them.`)) {
-    contacts.delete(contact);
+function onDelete(contacts: LiveView<Contact>, removal: Removal) {
+  if (removal.contact) {
+    contacts.delete(removal.contact);
   }
+
+  removal.contact = null;
 }
 
 <html lang="en" class="page-contacts" (
@@ -84,7 +94,7 @@ function onDelete(contacts: LiveView<Contact>, contact: Contact) {
   companies: CompanyOption[],
   members: Member[],
   form: ContactForm,
-  private filters: Filters = { q: "", companyId: "" },
+  private removal: Removal = { open: false, contact: null },
 )>
   <head>
     <title>Contacts · dealwren</title>
@@ -99,15 +109,15 @@ function onDelete(contacts: LiveView<Contact>, contact: Contact) {
           <p class="lede">{contacts.length} people across {companies.length} companies.</p>
         </div>
         <div class="row" style={{ gap: "0.5rem" }}>
-          <a e:if={me.role === "owner"} class="button" href="/contacts.csv" download="dealwren-contacts.csv">Export CSV</a>
-          <button class="is-primary" onclick={() => form.open = !form.open}>New contact</button>
+          <Button e:if={me.role === "owner"} href="/contacts.csv" attrs={{ download: "dealwren-contacts.csv" }}>Export CSV</Button>
+          <Button variant="primary" onclick={() => form.open = !form.open}>New contact</Button>
         </div>
       </header>
 
       <div e:if={form.open} class="card new-form">
         <div class="card-body">
           <form class="is-grid" onsubmit={() => onCreate(form, contacts, companies, members)}>
-            <p e:if={form.error} class="callout is-danger is-full" role="alert">{form.error}</p>
+            <Alert e:if={form.error} variant="danger" class="is-full" description={form.error} />
 
             <div class="field">
               <label for="c-name">Name</label>
@@ -126,72 +136,49 @@ function onDelete(contacts: LiveView<Contact>, contact: Contact) {
 
             <div class="field">
               <label for="c-company">Company</label>
-              <select id="c-company" value={form.companyId}>
+              <NativeSelect value={form.companyId} block attrs={{ id: "c-company" }}>
                 <option value="">No company</option>
                 <option e:for={c of companies} value={c.id}>{c.name}</option>
-              </select>
+              </NativeSelect>
             </div>
 
             <div class="field">
               <label for="c-owner">Owning rep</label>
-              <select id="c-owner" value={form.ownerId}>
+              <NativeSelect value={form.ownerId} block attrs={{ id: "c-owner" }}>
                 <option e:for={m of members} value={m.id}>{m.name}</option>
-              </select>
+              </NativeSelect>
             </div>
 
             <div class="new-form-actions row">
-              <button type="button" class="is-ghost" onclick={() => form.open = false}>Done</button>
-              <button type="submit" class="is-primary">Add contact</button>
+              <Button variant="ghost" onclick={() => form.open = false}>Done</Button>
+              <Button type="submit" variant="primary">Add contact</Button>
             </div>
           </form>
         </div>
       </div>
 
-      <div class="list-tools">
-        <input type="search" value={filters.q} placeholder="Search name, email, phone, company…" aria-label="Search contacts">
-        <select value={filters.companyId} aria-label="Filter by company">
-          <option value="">All companies</option>
-          <option e:for={c of companies} value={c.id}>{c.name}</option>
-        </select>
-      </div>
+      <DataTable data={contacts}
+                 columns={contactColumns(companies)}
+                 label="Contacts"
+                 rowId={(c) => c.id}
+                 sorting={[{ id: "name", desc: false }]}
+                 searchPlaceholder="Search name, email, phone, company…"
+                 actions={me.role === "owner" ? deleteAction(removal) : []}
+                 pagination={false}
+                 filterable={false}
+                 groupable={false}
+                 exportable={false}>
+        <Empty slot="empty" description="No contacts match." />
+      </DataTable>
 
-      <div class="card list-card">
-        <table class="list-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Company</th>
-              <th class="is-wide-only">Email</th>
-              <th class="is-wide-only">Phone</th>
-              <th class="is-wide-only">Owner</th>
-              <th e:if={me.role === "owner"}><span class="sr-only">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr e:for={c of shown(contacts, filters)}>
-              <td>
-                <a class="list-name" href={"/contacts/" + c.id}>
-                  <Avatar size="sm" fallback={initials(c.name)} />
-                  {c.name}
-                </a>
-              </td>
-              <td class="list-sub">
-                <a e:if={c.companyId} href={"/companies/" + c.companyId}>{c.companyName}</a>
-                <span e:else>–</span>
-              </td>
-              <td class="list-sub is-wide-only"><a e:if={c.email} href={"mailto:" + c.email}>{c.email}</a></td>
-              <td class="list-sub is-wide-only">{c.phone}</td>
-              <td class="list-sub is-wide-only">{c.ownerName ?? "Unassigned"}</td>
-              <td e:if={me.role === "owner"} class="list-actions">
-                <button class="is-ghost is-sm icon-button" title={"Delete " + c.name} aria-label={"Delete " + c.name} onclick={() => onDelete(contacts, c)}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <p e:if={shown(contacts, filters).length === 0} class="empty-note">No contacts match.</p>
-      </div>
+      <AlertDialog open={removal.open}
+                   title={`Delete ${removal.contact?.name ?? "this contact"}?`}
+                   description="Their follow-ups go with them.">
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction variant="danger" onclick={() => onDelete(contacts, removal)}>Delete</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialog>
     </Layout>
   </body>
 </html>
