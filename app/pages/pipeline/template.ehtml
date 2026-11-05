@@ -1,5 +1,12 @@
 import "./style.css";
+import { Avatar } from "@elements/ui/avatar";
 import { LiveView } from "@elements/app";
+import { Kanban, KanbanBoard, KanbanColumn, KanbanItem, KanbanNav, KanbanNavItem, KanbanMoveEvent } from "@elements/ui/kanban";
+import { NativeSelect } from "@elements/ui/native-select";
+import { DatePicker } from "@elements/ui/date-picker";
+import { Alert } from "@elements/ui/alert";
+import { Empty } from "@elements/ui/empty";
+import { Button } from "@elements/ui/button";
 import { Layout } from "#app/shared/templates/layout";
 import { Me } from "#app/shared/services/auth";
 import { Deal } from "#app/shared/services/deals";
@@ -7,11 +14,6 @@ import { CompanyOption } from "#app/shared/services/companies";
 import { Member } from "#app/shared/services/team";
 import { Stage, STAGES, STAGE_LABELS, formatMoney, formatCompactMoney, formatDay, initials, isOpen } from "#app/shared/services/format";
 import favicon from "#app/shared/assets/favicons/favicon.svg";
-
-interface DragState {
-  id: string;
-  over: Stage | "";
-}
 
 interface DealForm {
   open: boolean;
@@ -36,52 +38,13 @@ export function totalValue(deals: Deal[]): number {
   return deals.reduce((sum, d) => sum + (d.value || 0), 0);
 }
 
+/** The board's columns: each stage, in order, to its deals, biggest first. */
+export function columns(deals: Deal[]): Record<Stage, Deal[]> {
+  return Object.fromEntries(STAGES.map((s) => [s, inStage(deals, s)])) as Record<Stage, Deal[]>;
+}
+
 function visible(deals: LiveView<Deal>, who: string): Deal[] {
   return who ? deals.filter((d) => d.ownerId === who) : deals.filter(() => true);
-}
-
-function onDragStart(e: DragEvent, drag: DragState, deal: Deal) {
-  drag.id = deal.id;
-  e.dataTransfer?.setData("text/plain", deal.id);
-
-  if (e.dataTransfer) {
-    e.dataTransfer.effectAllowed = "move";
-  }
-}
-
-function onDragOver(e: DragEvent, drag: DragState, stage: Stage) {
-  if (!drag.id) {
-    return;
-  }
-
-  e.preventDefault();
-  drag.over = stage;
-}
-
-function onDragLeave(e: DragEvent, drag: DragState, stage: Stage) {
-  let col = e.currentTarget as HTMLElement;
-
-  if (drag.over === stage && !col.contains(e.relatedTarget as Node)) {
-    drag.over = "";
-  }
-}
-
-function onDrop(e: DragEvent, drag: DragState, deals: LiveView<Deal>, stage: Stage) {
-  e.preventDefault();
-
-  let deal = deals.get(drag.id);
-
-  drag.id = "";
-  drag.over = "";
-
-  if (deal) {
-    moveDeal(deals, deal, stage);
-  }
-}
-
-function onDragEnd(drag: DragState) {
-  drag.id = "";
-  drag.over = "";
 }
 
 export function moveDeal(deals: LiveView<Deal>, deal: Deal, stage: Stage) {
@@ -90,39 +53,20 @@ export function moveDeal(deals: LiveView<Deal>, deal: Deal, stage: Stage) {
   }
 }
 
+/** A card dropped in another column saves its new stage; the column order is by value, so the board never keeps a hand-placed slot. */
+function onMove(e: KanbanMoveEvent, deals: LiveView<Deal>) {
+  e.preventDefault();
+
+  let deal = deals.get(e.id);
+
+  if (deal && e.to.column) {
+    moveDeal(deals, deal, e.to.column as Stage);
+  }
+}
+
 /** The select's binding may already have written the new stage onto the row, so always send it. */
 function onMoveChange(e: Event, deals: LiveView<Deal>, deal: Deal) {
   deals.update({ ...deal, stage: (e.target as HTMLSelectElement).value as Stage });
-}
-
-/** Scrolls the phone board to a stage's column; the board's snap does the rest. */
-function showStage(stage: Stage): Stage {
-  document.getElementById("stage-" + stage)?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
-  return stage;
-}
-
-/** The stage whose column the phone board is resting on, and its tab brought into view. */
-function stageAt(e: Event, current: Stage): Stage {
-  let board = e.currentTarget as HTMLElement;
-  let col = board.firstElementChild as HTMLElement | null;
-
-  if (!col) {
-    return current;
-  }
-
-  let step = col.offsetWidth + parseFloat(getComputedStyle(board).columnGap || "0");
-  let stage = STAGES[Math.min(STAGES.length - 1, Math.max(0, Math.round(board.scrollLeft / step)))];
-
-  if (stage !== current) {
-    let tab = document.getElementById("stage-tab-" + stage);
-    let list = tab?.parentElement;
-
-    if (tab && list) {
-      list.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2, behavior: "smooth" });
-    }
-  }
-
-  return stage;
 }
 
 function onCreate(form: DealForm, deals: LiveView<Deal>, companies: CompanyOption[], members: Member[]) {
@@ -158,9 +102,7 @@ function onCreate(form: DealForm, deals: LiveView<Deal>, companies: CompanyOptio
   companies: CompanyOption[],
   members: Member[],
   form: DealForm,
-  private drag: DragState = { id: "", over: "" } as DragState,
   private who: string = "",
-  private at: Stage = "lead",
 )>
   <head>
     <title>Pipeline · dealwren</title>
@@ -180,18 +122,18 @@ function onCreate(form: DealForm, deals: LiveView<Deal>, companies: CompanyOptio
         </div>
 
         <div class="board-tools row">
-          <select value={who} aria-label="Filter by rep">
+          <NativeSelect value={who} attrs={{ "aria-label": "Filter by rep" }}>
             <option value="">Everyone</option>
             <option e:for={m of members} value={m.id}>{m.name}</option>
-          </select>
-          <button class="is-primary" onclick={() => form.open = !form.open}>New deal</button>
+          </NativeSelect>
+          <Button variant="primary" onclick={() => form.open = !form.open}>New deal</Button>
         </div>
       </header>
 
       <div e:if={form.open} class="card deal-new">
         <div class="card-body">
           <form class="is-grid" onsubmit={() => onCreate(form, deals, companies, members)}>
-            <p e:if={form.error} class="callout is-danger is-full" role="alert">{form.error}</p>
+            <Alert e:if={form.error} variant="danger" class="is-full" description={form.error} />
 
             <div class="field is-wide">
               <label for="deal-name">Deal name</label>
@@ -205,102 +147,90 @@ function onCreate(form: DealForm, deals: LiveView<Deal>, companies: CompanyOptio
 
             <div class="field">
               <label for="deal-company">Company</label>
-              <select id="deal-company" value={form.companyId}>
+              <NativeSelect value={form.companyId} block attrs={{ id: "deal-company" }}>
                 <option value="">No company</option>
                 <option e:for={c of companies} value={c.id}>{c.name}</option>
-              </select>
+              </NativeSelect>
             </div>
 
             <div class="field">
               <label for="deal-stage">Stage</label>
-              <select id="deal-stage" value={form.stage}>
+              <NativeSelect value={form.stage} block attrs={{ id: "deal-stage" }}>
                 <option e:for={s of STAGES} value={s}>{STAGE_LABELS[s]}</option>
-              </select>
+              </NativeSelect>
             </div>
 
             <div class="field">
               <label for="deal-close">Expected close</label>
-              <input id="deal-close" type="date" value={form.closeOn}>
+              <DatePicker value={form.closeOn} block attrs={{ id: "deal-close" }} />
             </div>
 
             <div class="field">
               <label for="deal-owner">Owner</label>
-              <select id="deal-owner" value={form.ownerId}>
+              <NativeSelect value={form.ownerId} block attrs={{ id: "deal-owner" }}>
                 <option e:for={m of members} value={m.id}>{m.name}</option>
-              </select>
+              </NativeSelect>
             </div>
 
             <div class="deal-new-actions row">
-              <button type="button" class="is-ghost" onclick={() => form.open = false}>Cancel</button>
-              <button type="submit" class="is-primary">Add deal</button>
+              <Button variant="ghost" onclick={() => form.open = false}>Cancel</Button>
+              <Button type="submit" variant="primary">Add deal</Button>
             </div>
           </form>
         </div>
       </div>
 
-      <nav class="tab-list board-stages" aria-label="Stages">
-        <button e:for={stage of STAGES}
-                id={"stage-tab-" + stage}
-                type="button"
-                class={["tab", "board-stage", "stage-" + stage, at === stage && "is-active"]}
-                aria-current={at === stage ? "true" : "false"}
-                onclick={() => at = showStage(stage)}>
-          <span class="stage-tag">
+      <Kanban value={columns(visible(deals, who))} label="Pipeline" class="board" onMove={(e) => onMove(e, deals)}>
+        <KanbanNav label="Stages">
+          <KanbanNavItem e:for={stage of STAGES} e:key={(s: Stage) => s} value={stage} class={"stage-" + stage}>
             <span class="stage-dot"></span>{STAGE_LABELS[stage]}
-            <span class="board-stage-count">{inStage(visible(deals, who), stage).length}</span>
-          </span>
-          <span class="board-stage-total money">{formatCompactMoney(totalValue(inStage(visible(deals, who), stage)))}</span>
-        </button>
-      </nav>
+            <span class="muted">{inStage(visible(deals, who), stage).length}</span>
+          </KanbanNavItem>
+        </KanbanNav>
 
-      <div class="board" onscroll={(e) => at = stageAt(e, at)}>
-        <section e:for={stage of STAGES}
-                 id={"stage-" + stage}
-                 aria-label={STAGE_LABELS[stage]}
-                 class={["board-col", "stage-" + stage, drag.over === stage && "is-over"]}
-                 ondragover={(e) => onDragOver(e, drag, stage)}
-                 ondragleave={(e) => onDragLeave(e, drag, stage)}
-                 ondrop={(e) => onDrop(e, drag, deals, stage)}>
-          <header class="board-col-head">
-            <h2 class="board-col-title">
-              <span class="stage-tag"><span class="stage-dot"></span>{STAGE_LABELS[stage]}</span>
-              <span class="board-col-count">{inStage(visible(deals, who), stage).length}</span>
-            </h2>
-            <span class="board-col-total money">{formatMoney(totalValue(inStage(visible(deals, who), stage)))}</span>
-          </header>
+        <KanbanBoard>
+          <KanbanColumn e:for={stage of STAGES}
+                        e:key={(s: Stage) => s}
+                        value={stage}
+                        title={STAGE_LABELS[stage]}
+                        count={inStage(visible(deals, who), stage).length}
+                        class={"stage-" + stage}
+                        attrs={{ id: "stage-" + stage }}>
+            <div slot="header" class="board-col-total money">{formatMoney(totalValue(inStage(visible(deals, who), stage)))}</div>
 
-          <div class="board-cards">
-            <article e:for={deal of inStage(visible(deals, who), stage)}
-                     class={["deal-card", drag.id === deal.id && "is-dragging"]}
-                     draggable="true"
-                     ondragstart={(e) => onDragStart(e, drag, deal)}
-                     ondragend={() => onDragEnd(drag)}>
-              <a class="deal-card-name" href={"/deals/" + deal.id} draggable="false">{deal.name}</a>
-              <span e:if={deal.companyName} class="deal-card-company">{deal.companyName}</span>
+            <KanbanItem e:for={deal of inStage(visible(deals, who), stage)}
+                        e:key={(d: Deal) => d.id}
+                        value={deal.id}
+                        label={deal.name}
+                        asHandle>
+              <div class="deal-card">
+                <a class="deal-card-name" href={"/deals/" + deal.id} draggable="false">{deal.name}</a>
+                <span e:if={deal.companyName} class="deal-card-company">{deal.companyName}</span>
 
-              <div class="deal-card-foot">
-                <span class="deal-card-value money">{formatCompactMoney(deal.value)}</span>
-                <span class="deal-card-meta row">
-                  <span e:if={deal.closeOn}>{formatDay(deal.closeOn)}</span>
-                  <span class="avatar is-sm" title={deal.ownerName ?? "Unassigned"}>{initials(deal.ownerName)}</span>
-                </span>
+                <div class="deal-card-foot">
+                  <span class="deal-card-value money">{formatCompactMoney(deal.value)}</span>
+                  <span class="deal-card-meta row">
+                    <span e:if={deal.closeOn}>{formatDay(deal.closeOn)}</span>
+                    <Avatar size="sm" alt={deal.ownerName ?? "Unassigned"} fallback={initials(deal.ownerName)} attrs={{ title: deal.ownerName ?? "Unassigned" }} />
+                  </span>
+                </div>
+
+                <label class="deal-card-move" data-kanban-no-drag>
+                  <span class="deal-card-move-label">Move to</span>
+                  <NativeSelect value={deal.stage} size="sm" attrs={{ "aria-label": "Move " + deal.name + " to stage" }} onchange={(e) => onMoveChange(e, deals, deal)}>
+                    <option e:for={s of STAGES} value={s}>{STAGE_LABELS[s]}</option>
+                  </NativeSelect>
+                </label>
               </div>
+            </KanbanItem>
 
-              <label class="deal-card-move">
-                <span class="deal-card-move-label">Move to</span>
-                <select aria-label={"Move " + deal.name + " to stage"} value={deal.stage} onchange={(e) => onMoveChange(e, deals, deal)}>
-                  <option e:for={s of STAGES} value={s}>{STAGE_LABELS[s]}</option>
-                </select>
-              </label>
-            </article>
-
-            <p e:if={inStage(visible(deals, who), stage).length === 0} class="board-empty">
+            <Empty e:if={inStage(visible(deals, who), stage).length === 0} variant="outline" class="board-empty">
               <span class="board-hint-wide">Drop a deal here</span>
               <span class="board-hint-phone">No deals in {STAGE_LABELS[stage].toLowerCase()}</span>
-            </p>
-          </div>
-        </section>
-      </div>
+            </Empty>
+          </KanbanColumn>
+        </KanbanBoard>
+      </Kanban>
     </Layout>
   </body>
 </html>

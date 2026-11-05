@@ -1,5 +1,5 @@
 import { test, equal } from "@elements/app";
-import { inStage, totalValue, emptyDealForm } from "./template";
+import { inStage, totalValue, emptyDealForm, columns } from "./template";
 import { Deal } from "#app/shared/services/deals";
 
 function deal(stage: Deal["stage"], value: number): Deal {
@@ -17,6 +17,14 @@ test("pipeline", () => {
     equal(lead.map((d) => d.value), [30, 10]);
     equal(totalValue(lead), 40);
     equal(inStage(deals, "won"), []);
+  });
+
+  test("the board has a column per stage, in order, even when empty", () => {
+    let board = columns([deal("won", 5), deal("lead", 1), deal("won", 9)]);
+
+    equal(Object.keys(board), ["lead", "qualified", "proposal", "negotiation", "won", "lost"]);
+    equal(board.won.map((d) => d.value), [9, 5]);
+    equal(board.lost, []);
   });
 
   test("a new deal form starts as a lead owned by the viewer", () => {
