@@ -1,5 +1,9 @@
 import "./style.css";
 import { Avatar } from "@elements/ui/avatar";
+import { Table, TableHead, TableCell } from "@elements/ui/table";
+import { Badge } from "@elements/ui/badge";
+import { Alert } from "@elements/ui/alert";
+import { Button } from "@elements/ui/button";
 import { sql, email, ValidationError } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { Me, requireOwner, normalizeEmail, isEmail } from "#app/shared/services/auth";
@@ -133,18 +137,20 @@ function onSendDigests(state: DigestState) {
 
       <div class="team-grid">
         <section class="card list-card">
-          <table class="list-table">
-            <thead>
-              <tr><th>Name</th><th class="is-wide-only">Email</th><th>Role</th></tr>
-            </thead>
-            <tbody>
-              <tr e:for={m of members}>
-                <td><span class="list-name"><Avatar size="sm" fallback={initials(m.name)} />{m.name}</span></td>
-                <td class="list-sub is-wide-only">{m.email}</td>
-                <td><span class={["pill", m.role === "owner" && "is-accent"]}>{m.role}</span></td>
-              </tr>
-            </tbody>
-          </table>
+          <Table label="Team">
+            <table>
+              <thead>
+                <tr><TableHead>Name</TableHead><TableHead class="is-wide-only">Email</TableHead><TableHead>Role</TableHead></tr>
+              </thead>
+              <tbody>
+                <tr e:for={m of members} e:key={(m: Member) => m.id}>
+                  <TableCell><span class="list-name"><Avatar size="sm" fallback={initials(m.name)} />{m.name}</span></TableCell>
+                  <TableCell class="list-sub is-wide-only">{m.email}</TableCell>
+                  <TableCell><Badge variant={m.role === "owner" ? "accent" : "outline"}>{m.role}</Badge></TableCell>
+                </tr>
+              </tbody>
+            </table>
+          </Table>
         </section>
 
         <aside class="stack is-lg">
@@ -152,19 +158,19 @@ function onSendDigests(state: DigestState) {
             <div class="card-head"><h2>Invite a rep</h2></div>
             <div class="card-body stack">
               <form class="invite-form stack" onsubmit={() => onInvite(form, list)}>
-                <p e:if={form.error} class="callout is-danger" role="alert">{form.error}</p>
-                <p e:if={form.sent} class="callout is-success" role="status">Invite sent to {form.sent}.</p>
+                <Alert e:if={form.error} variant="danger" description={form.error} />
+                <Alert e:if={form.sent} variant="success" role="status" description={`Invite sent to ${form.sent}.`} />
                 <div class="field">
                   <label for="invite-email">Email</label>
                   <input id="invite-email" type="email" value={form.email} placeholder="rep@yourcompany.com" autocomplete="off" autocapitalize="none" spellcheck={false} required>
                 </div>
-                <button type="submit" class="is-primary">Send invite</button>
+                <Button type="submit" variant="primary">Send invite</Button>
               </form>
 
               <ul e:if={list.invites.length > 0} class="invite-list stack">
                 <li e:for={i of list.invites} class="invite-item">
                   <span>{i.email}<span class="list-sub">invited {formatWhen(i.createdAt)}</span></span>
-                  <button class="is-ghost is-sm" onclick={() => onRevoke(list, i.id)}>Revoke</button>
+                  <Button variant="ghost" size="sm" onclick={() => onRevoke(list, i.id)}>Revoke</Button>
                 </li>
               </ul>
             </div>
@@ -174,8 +180,8 @@ function onSendDigests(state: DigestState) {
             <div class="card-head"><h2>Morning task email</h2></div>
             <div class="card-body stack">
               <p class="digest-note">Every day at 8am, each person with follow-ups due that day gets a list of them by email.</p>
-              <p e:if={digest.note} class="callout is-info" role="status">{digest.note}</p>
-              <button onclick={() => onSendDigests(digest)}>Send today's emails now</button>
+              <Alert e:if={digest.note} variant="info" role="status" description={digest.note} />
+              <Button onclick={() => onSendDigests(digest)}>Send today's emails now</Button>
             </div>
           </section>
         </aside>
