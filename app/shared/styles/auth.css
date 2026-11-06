@@ -74,10 +74,11 @@
 }
 
 .signin-login-cred {
-  overflow: hidden;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--ink-soft);
-  text-overflow: ellipsis;
+}
+
+.signin-login-cred span {
   white-space: nowrap;
 }

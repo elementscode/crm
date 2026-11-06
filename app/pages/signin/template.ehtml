@@ -105,7 +105,7 @@ function onUseLogin(form: SigninForm, login: DemoLogin) {
               <Avatar fallback={initials(login.name)} />
               <span class="signin-login-who">
                 <span class="signin-login-name">{login.name}</span>
-                <span class="signin-login-cred">{login.email} · {login.password}</span>
+                <span class="signin-login-cred"><span>{login.email}</span> · <span>{login.password}</span></span>
               </span>
               <Badge variant={login.role === "owner" ? "accent" : "neutral"}>{login.role}</Badge>
             </button>
