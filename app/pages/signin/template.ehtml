@@ -107,7 +107,7 @@ function onUseLogin(form: SigninForm, login: DemoLogin) {
                 <span class="signin-login-name">{login.name}</span>
                 <span class="signin-login-cred">{login.email} · {login.password}</span>
               </span>
-              <Badge variant={login.role === "owner" ? "accent" : "outline"}>{login.role}</Badge>
+              <Badge variant={login.role === "owner" ? "accent" : "neutral"}>{login.role}</Badge>
             </button>
           </div>
         </section>

@@ -146,7 +146,7 @@ function onSendDigests(state: DigestState) {
                 <tr e:for={m of members} e:key={(m: Member) => m.id}>
                   <TableCell><span class="list-name"><Avatar size="sm" fallback={initials(m.name)} />{m.name}</span></TableCell>
                   <TableCell class="list-sub is-wide-only">{m.email}</TableCell>
-                  <TableCell><Badge variant={m.role === "owner" ? "accent" : "outline"}>{m.role}</Badge></TableCell>
+                  <TableCell><Badge variant={m.role === "owner" ? "accent" : "neutral"}>{m.role}</Badge></TableCell>
                 </tr>
               </tbody>
             </table>
