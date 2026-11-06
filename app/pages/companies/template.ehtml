@@ -149,6 +149,8 @@ function onDelete(companies: LiveView<Company>, removal: Removal) {
                  searchPlaceholder="Search companies…"
                  actions={me.role === "owner" ? deleteAction(removal) : []}
                  pagination={false}
+                 viewMenu={false}
+                 savedViews={false}
                  filterable={false}
                  groupable={false}
                  exportable={false}>

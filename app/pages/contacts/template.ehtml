@@ -165,6 +165,8 @@ function onDelete(contacts: LiveView<Contact>, removal: Removal) {
                  searchPlaceholder="Search name, email, phone, company…"
                  actions={me.role === "owner" ? deleteAction(removal) : []}
                  pagination={false}
+                 viewMenu={false}
+                 savedViews={false}
                  filterable={false}
                  groupable={false}
                  exportable={false}>
