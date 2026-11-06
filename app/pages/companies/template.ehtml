@@ -51,8 +51,9 @@ export function companyRows(companies: Company[], contacts: Contact[], deals: De
 }
 
 export const COMPANY_COLUMNS: DataTableColumn[] = [
-  { key: "name", header: "Company", rowHeader: true, cell: (c) => ({ text: c.name, href: "/companies/" + c.id }) },
-  { key: "domain", header: "Website" },
+  { key: "name", header: "Company", rowHeader: true, cell: (c) => ({ text: c.name, description: c.domain, href: "/companies/" + c.id }) },
+  // Hidden, so the search still matches the domain shown under each name.
+  { key: "domain", header: "Website", hidden: true },
   { key: "industry", header: "Industry" },
   { key: "contactCount", header: "Contacts", type: "number" },
   { key: "dealCount", header: "Deals", type: "number" },
