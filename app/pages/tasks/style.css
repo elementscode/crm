@@ -22,11 +22,6 @@
   color: var(--danger);
 }
 
-.tasks-hint {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: var(--text-sm);
-}
 
 @media (max-width: 64rem) {
   .task-groups {

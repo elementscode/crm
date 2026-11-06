@@ -65,11 +65,6 @@ a.stat:hover {
   gap: var(--space-3);
 }
 
-.dash-chart {
-  width: 100%;
-  aspect-ratio: auto;
-}
-
 .dash-chart.is-stages {
   height: 14rem;
 }
@@ -123,18 +118,7 @@ a.stat:hover {
   font-size: var(--text-xs);
 }
 
-.won-list {
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-}
 
-.won-item {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  font-size: var(--text-sm);
-}
 
 @media (max-width: 64rem) {
   .stats {
