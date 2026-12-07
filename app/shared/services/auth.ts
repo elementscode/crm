@@ -1,4 +1,4 @@
-import { sql, session, redirect, AuthError, ForbiddenError, ValidationError } from "@elements/app";
+import { session, redirect, AuthError, ForbiddenError, ValidationError, db } from "@elements/app";
 import { Role } from "./format";
 
 export interface Me {
@@ -26,7 +26,7 @@ export function currentUser(): Me | undefined {
     return undefined;
   }
 
-  return sql<Me>(`select id, name, email, role from users where id = ${id}`).first();
+  return db.query<Me>`select id, name, email, role from users where id = ${id}`.first();
 }
 
 /** Every page and handler starts here: the team's data is private to the team. */
@@ -66,7 +66,7 @@ export function pageUser(): Me | undefined {
 }
 
 export function hasUsers(): boolean {
-  return !sql(`select 1 from users limit 1`).empty();
+  return !db.query`select 1 from users limit 1`.empty();
 }
 
 /** @rpc */
@@ -77,11 +77,9 @@ export function signin(email: string, password: string) {
     throw new AuthError("enter your email and password");
   }
 
-  let user = sql<Me>(
-    `select id, name, email, role from users
+  let user = db.query<Me>`select id, name, email, role from users
      where email = ${address}
-       and passwordHash = crypt(${password}, passwordHash)`,
-  ).first();
+       and passwordHash = crypt(${password}, passwordHash)`.first();
 
   if (!user) {
     throw new AuthError("invalid email or password");
@@ -123,11 +121,9 @@ export function setupOwner(name: string, email: string, password: string) {
     throw new ForbiddenError("this team already has an owner");
   }
 
-  let user = sql<Me>(
-    `insert into users (email, name, role, passwordHash)
+  let user = db.query<Me>`insert into users (email, name, role, passwordHash)
      values (${address}, ${name.trim()}, 'owner', crypt(${password}, genSalt('bf', 12)))
-     returning id, name, email, role`,
-  ).firstOrThrow();
+     returning id, name, email, role`.firstOrThrow();
 
   session.login({ userId: user.id, userName: user.name, role: user.role });
 }
@@ -138,11 +134,9 @@ export interface InviteInfo {
 }
 
 export function findInvite(token: string): InviteInfo | undefined {
-  return sql<InviteInfo>(
-    `select i.email, coalesce(u.name, 'the owner') as invitedBy
+  return db.query<InviteInfo>`select i.email, coalesce(u.name, 'the owner') as invitedBy
      from invites i left join users u on u.id = i.invitedById
-     where i.token = ${token} and i.acceptedAt is null and i.expiresAt > now()`,
-  ).first();
+     where i.token = ${token} and i.acceptedAt is null and i.expiresAt > now()`.first();
 }
 
 /** @rpc */
@@ -155,17 +149,15 @@ export function acceptInvite(token: string, name: string, password: string) {
 
   checkNewAccount(name, password);
 
-  if (!sql(`select 1 from users where email = ${invite.email}`).empty()) {
+  if (!db.query`select 1 from users where email = ${invite.email}`.empty()) {
     throw new ValidationError("that email already has an account; sign in instead");
   }
 
-  let user = sql<Me>(
-    `insert into users (email, name, role, passwordHash)
+  let user = db.query<Me>`insert into users (email, name, role, passwordHash)
      values (${invite.email}, ${name.trim()}, 'rep', crypt(${password}, genSalt('bf', 12)))
-     returning id, name, email, role`,
-  ).firstOrThrow();
+     returning id, name, email, role`.firstOrThrow();
 
-  sql(`update invites set acceptedAt = now() where token = ${token}`);
+  db.query`update invites set acceptedAt = now() where token = ${token}`;
 
   session.login({ userId: user.id, userName: user.name, role: user.role });
 }

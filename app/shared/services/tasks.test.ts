@@ -1,4 +1,4 @@
-import { test, assert, equal, sql, ForbiddenError, ValidationError } from "@elements/app";
+import { test, assert, equal, ForbiddenError, ValidationError, db } from "@elements/app";
 import { tasks, dueTasks } from "./tasks";
 import { makeUser, loginAs, makeContact, makeDeal, thrown } from "./fixtures";
 
@@ -9,11 +9,11 @@ test("tasks", async () => {
     let c = makeContact(rep.id, "Ada");
     let d = makeDeal(rep.id, { name: "Big deal" });
 
-    sql(`insert into tasks (title, dueOn, ownerId, contactId) values ('call Ada', '2026-10-01', ${rep.id}, ${c.id})`);
-    sql(`insert into tasks (title, dueOn, ownerId, dealId) values ('send quote', '2026-10-01', ${rep.id}, ${d.id})`);
-    sql(`insert into tasks (title, dueOn, ownerId, dealId, done) values ('already done', '2026-10-01', ${rep.id}, ${d.id}, true)`);
-    sql(`insert into tasks (title, dueOn, ownerId, dealId) values ('tomorrow', '2026-10-02', ${rep.id}, ${d.id})`);
-    sql(`insert into tasks (title, dueOn, ownerId, dealId) values ('not mine', '2026-10-01', ${other.id}, ${d.id})`);
+    db.query`insert into tasks (title, dueOn, ownerId, contactId) values ('call Ada', '2026-10-01', ${rep.id}, ${c.id})`;
+    db.query`insert into tasks (title, dueOn, ownerId, dealId) values ('send quote', '2026-10-01', ${rep.id}, ${d.id})`;
+    db.query`insert into tasks (title, dueOn, ownerId, dealId, done) values ('already done', '2026-10-01', ${rep.id}, ${d.id}, true)`;
+    db.query`insert into tasks (title, dueOn, ownerId, dealId) values ('tomorrow', '2026-10-02', ${rep.id}, ${d.id})`;
+    db.query`insert into tasks (title, dueOn, ownerId, dealId) values ('not mine', '2026-10-01', ${other.id}, ${d.id})`;
 
     let due = dueTasks(rep.id, "2026-10-01");
     equal(due.map((t) => t.title), ["call Ada", "send quote"]);
@@ -37,7 +37,7 @@ test("tasks", async () => {
     equal(row.ownerId, rep.id);
 
     view.update({ ...row, done: true });
-    equal(sql<{ done: boolean }>(`select done from tasks where id = ${row.id}`).firstOrThrow().done, true);
+    equal(db.query<{ done: boolean }>`select done from tasks where id = ${row.id}`.firstOrThrow().done, true);
 
     assert((await thrown(() => view.delete(row))) instanceof ForbiddenError, "rep refused");
   });

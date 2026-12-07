@@ -1,4 +1,4 @@
-import { test, assert, equal, sql, ForbiddenError, ValidationError } from "@elements/app";
+import { test, assert, equal, ForbiddenError, ValidationError, db } from "@elements/app";
 import { invite, revokeInvite, sendDigestsNow } from "./template";
 import { makeUser, loginAs, thrown } from "#app/shared/services/fixtures";
 
@@ -34,10 +34,8 @@ test("team", () => {
 
     loginAs(makeUser("Olive Owner", "owner"));
 
-    let due = sql<{ n: number }>(
-      `select count(distinct ownerId)::int as n from tasks where dueOn = current_date and not done and ownerId is not null`,
-    ).firstOrThrow().n;
+    let due = db.query<{ n: number }>`select count(distinct ownerId)::int as n from tasks where dueOn = current_date and not done and ownerId is not null`.firstOrThrow().n;
     equal(sendDigestsNow(), due);
-    equal(sql(`select 1 from elements.jobs where path like '%queue-task-digests%' and state = 'pending'`).length >= 1, true);
+    equal(db.query`select 1 from elements.jobs where path like '%queue-task-digests%' and state = 'pending'`.length >= 1, true);
   });
 });

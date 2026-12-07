@@ -1,4 +1,4 @@
-import { test, assert, equal, sql, session, AuthError, ForbiddenError, ValidationError } from "@elements/app";
+import { test, assert, equal, session, AuthError, ForbiddenError, ValidationError, db } from "@elements/app";
 import { signin, requireOwner, requireUser, acceptInvite, setupOwner, findInvite } from "./auth";
 import { makeUser, loginAs, thrown } from "./fixtures";
 
@@ -39,12 +39,12 @@ test("auth", async () => {
   test("an invite makes a rep and is used once", async () => {
     let owner = makeUser("Olive Owner", "owner");
 
-    sql(`insert into invites (email, token, invitedById) values ('new@test.example', 'tok-1', ${owner.id})`);
+    db.query`insert into invites (email, token, invitedById) values ('new@test.example', 'tok-1', ${owner.id})`;
     equal(findInvite("tok-1")?.invitedBy, "Olive Owner");
 
     acceptInvite("tok-1", "Nia New", "long-enough");
 
-    let user = sql<{ role: string }>(`select role from users where email = 'new@test.example'`).firstOrThrow();
+    let user = db.query<{ role: string }>`select role from users where email = 'new@test.example'`.firstOrThrow();
     equal(user.role, "rep");
     assert(session.isLoggedIn(), "accepting logs in");
     equal(findInvite("tok-1"), undefined);
@@ -52,15 +52,15 @@ test("auth", async () => {
   });
 
   test("an expired invite is refused", async () => {
-    sql(`insert into invites (email, token, expiresAt) values ('old@test.example', 'tok-old', now() - interval '1 day')`);
+    db.query`insert into invites (email, token, expiresAt) values ('old@test.example', 'tok-old', now() - interval '1 day')`;
     assert((await thrown(() => acceptInvite("tok-old", "Old", "long-enough"))) instanceof ValidationError, "expected ValidationError");
   });
 
   test("setup makes the first user the owner, and only the first", async () => {
-    sql(`delete from users`);
+    db.query`delete from users`;
 
     setupOwner("First Owner", "first@test.example", "long-enough");
-    equal(sql<{ role: string }>(`select role from users where email = 'first@test.example'`).firstOrThrow().role, "owner");
+    equal(db.query<{ role: string }>`select role from users where email = 'first@test.example'`.firstOrThrow().role, "owner");
 
     assert((await thrown(() => setupOwner("Second", "second@test.example", "long-enough"))) instanceof ForbiddenError, "second setup refused");
   });

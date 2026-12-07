@@ -4,7 +4,7 @@ import { Table, TableHead, TableCell } from "@elements/ui/table";
 import { Badge } from "@elements/ui/badge";
 import { Alert } from "@elements/ui/alert";
 import { Button } from "@elements/ui/button";
-import { sql, email, ValidationError } from "@elements/app";
+import { email, ValidationError, db } from "@elements/app";
 import { Layout } from "#app/shared/templates/layout";
 import { Me, requireOwner, normalizeEmail, isEmail } from "#app/shared/services/auth";
 import { Member } from "#app/shared/services/team";
@@ -30,11 +30,9 @@ interface DigestState {
 }
 
 export function pendingInvites(): PendingInvite[] {
-  return sql<PendingInvite>(
-    `select id, email, createdAt from invites
+  return db.query<PendingInvite>`select id, email, createdAt from invites
      where acceptedAt is null and expiresAt > now()
-     order by createdAt desc`,
-  ).all();
+     order by createdAt desc`.all();
 }
 
 /**
@@ -49,17 +47,15 @@ export function invite(address: string): PendingInvite[] {
     throw new ValidationError("enter a valid email address");
   }
 
-  if (!sql(`select 1 from users where email = ${to}`).empty()) {
+  if (!db.query`select 1 from users where email = ${to}`.empty()) {
     throw new ValidationError("that person is already on the team");
   }
 
-  sql(`delete from invites where email = ${to} and acceptedAt is null`);
+  db.query`delete from invites where email = ${to} and acceptedAt is null`;
 
-  let row = sql<{ token: string }>(
-    `insert into invites (email, token, invitedById)
+  let row = db.query<{ token: string }>`insert into invites (email, token, invitedById)
      values (${to}, encode(gen_random_bytes(24), 'hex'), ${me.id})
-     returning token`,
-  ).firstOrThrow();
+     returning token`.firstOrThrow();
 
   email({
     to,
@@ -73,7 +69,7 @@ export function invite(address: string): PendingInvite[] {
 /** @rpc */
 export function revokeInvite(id: string): PendingInvite[] {
   requireOwner();
-  sql(`delete from invites where id = ${id} and acceptedAt is null`);
+  db.query`delete from invites where id = ${id} and acceptedAt is null`;
 
   return pendingInvites();
 }
@@ -87,9 +83,7 @@ export function sendDigestsNow(): number {
   requireOwner();
   new QueueTaskDigestsJob({}).schedule();
 
-  return sql<{ n: number }>(
-    `select count(distinct ownerId)::int as n from tasks where dueOn = current_date and not done and ownerId is not null`,
-  ).firstOrThrow().n;
+  return db.query<{ n: number }>`select count(distinct ownerId)::int as n from tasks where dueOn = current_date and not done and ownerId is not null`.firstOrThrow().n;
 }
 
 function onInvite(form: InviteForm, list: { invites: PendingInvite[] }) {

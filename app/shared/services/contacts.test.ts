@@ -1,4 +1,4 @@
-import { test, assert, equal, sql, ForbiddenError } from "@elements/app";
+import { test, assert, equal, ForbiddenError, db } from "@elements/app";
 import { contacts, contactsCsv, csvField } from "./contacts";
 import { makeUser, loginAs, makeCompany, makeContact, thrown } from "./fixtures";
 
@@ -51,6 +51,6 @@ test("contacts", async () => {
 
     let view = contacts.view();
     assert((await thrown(() => view.delete(view.get(id)!))) instanceof ForbiddenError, "rep refused");
-    equal(sql(`select 1 from contacts where id = ${id}`).length, 1);
+    equal(db.query`select 1 from contacts where id = ${id}`.length, 1);
   });
 });

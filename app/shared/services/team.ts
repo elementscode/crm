@@ -1,4 +1,4 @@
-import { sql } from "@elements/app";
+import { db } from "@elements/app";
 import { Role } from "./format";
 
 export interface Member {
@@ -9,5 +9,5 @@ export interface Member {
 }
 
 export function members(): Member[] {
-  return sql<Member>(`select id, name, email, role from users order by role, lower(name)`).all();
+  return db.query<Member>`select id, name, email, role from users order by role, lower(name)`.all();
 }

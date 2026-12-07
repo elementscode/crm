@@ -1,4 +1,4 @@
-import { LiveTable, sql, ValidationError } from "@elements/app";
+import { LiveTable, sql, ValidationError, db } from "@elements/app";
 import { requireUser, requireOwner } from "./auth";
 
 export interface Company {
@@ -20,18 +20,16 @@ function clean(item: Partial<Company>) {
 }
 
 export let companies: LiveTable<Company> = new LiveTable<Company>({
-  select: () => sql<Company>(`select id, name, domain, industry, createdAt from companies`),
+  select: () => sql`select id, name, domain, industry, createdAt from companies`,
 
   insert: (item) => {
     requireUser();
 
     let c = clean(item);
 
-    return sql<Company>(
-      `insert into companies (id, name, domain, industry)
+    return db.query<Company>`insert into companies (id, name, domain, industry)
        values (${item.id}, ${c.name}, ${c.domain}, ${c.industry})
-       returning id, name, domain, industry, createdAt`,
-    ).firstOrThrow();
+       returning id, name, domain, industry, createdAt`.firstOrThrow();
   },
 
   update: (item) => {
@@ -39,16 +37,14 @@ export let companies: LiveTable<Company> = new LiveTable<Company>({
 
     let c = clean(item);
 
-    return sql<Company>(
-      `update companies set name = ${c.name}, domain = ${c.domain}, industry = ${c.industry}
+    return db.query<Company>`update companies set name = ${c.name}, domain = ${c.domain}, industry = ${c.industry}
        where id = ${item.id}
-       returning id, name, domain, industry, createdAt`,
-    ).firstOrThrow();
+       returning id, name, domain, industry, createdAt`.firstOrThrow();
   },
 
   delete: (item) => {
     requireOwner();
-    sql(`delete from companies where id = ${item.id}`);
+    db.query`delete from companies where id = ${item.id}`;
   },
 });
 
@@ -58,5 +54,5 @@ export interface CompanyOption {
 }
 
 export function companyOptions(): CompanyOption[] {
-  return sql<CompanyOption>(`select id, name from companies order by lower(name)`).all();
+  return db.query<CompanyOption>`select id, name from companies order by lower(name)`.all();
 }

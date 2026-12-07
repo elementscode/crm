@@ -1,4 +1,4 @@
-import { LiveTable, sql, tx, ValidationError } from "@elements/app";
+import { LiveTable, sql, ValidationError, db } from "@elements/app";
 import { requireUser, requireOwner } from "./auth";
 import { Stage, STAGES } from "./format";
 
@@ -31,19 +31,17 @@ export interface Activity {
   dealName: string | null;
 }
 
-const DEAL_COLUMNS = sql.raw(`
+const DEAL_COLUMNS = sql`
   d.id, d.name, d.companyId, d.value, d.stage, to_char(d.closeOn, 'YYYY-MM-DD') as closeOn,
   d.ownerId, d.wonAt, d.createdAt, co.name as companyName, u.name as ownerName
-`);
+`;
 
 function dealById(id: string): Deal {
-  return sql<Deal>(
-    `select ${DEAL_COLUMNS}
+  return db.query<Deal>`select ${DEAL_COLUMNS}
      from deals d
      left join companies co on co.id = d.companyId
      left join users u on u.id = d.ownerId
-     where d.id = ${id}`,
-  ).firstOrThrow();
+     where d.id = ${id}`.firstOrThrow();
 }
 
 function clean(item: Partial<Deal>) {
@@ -74,23 +72,19 @@ function clean(item: Partial<Deal>) {
 }
 
 export let deals: LiveTable<Deal> = new LiveTable<Deal>({
-  select: (p) => sql<Deal>(
-    `select ${DEAL_COLUMNS}
+  select: (p) => sql`select ${DEAL_COLUMNS}
      from deals d
      left join companies co on co.id = d.companyId
      left join users u on u.id = d.ownerId
      where (${p.companyId ?? null}::uuid is null or d.companyId = ${p.companyId ?? null}::uuid)`,
-  ),
 
   insert: (item) => {
     let me = requireUser();
     let d = clean(item);
 
-    sql(
-      `insert into deals (id, name, companyId, value, stage, closeOn, ownerId, wonAt)
+    db.query`insert into deals (id, name, companyId, value, stage, closeOn, ownerId, wonAt)
        values (${item.id}, ${d.name}, ${d.companyId}, ${d.value}, ${d.stage}, ${d.closeOn}::date,
-               ${d.ownerId ?? me.id}, case when ${d.stage} = 'won' then now() end)`,
-    );
+               ${d.ownerId ?? me.id}, case when ${d.stage} = 'won' then now() end)`;
 
     return dealById(item.id!);
   },
@@ -103,21 +97,17 @@ export let deals: LiveTable<Deal> = new LiveTable<Deal>({
     let me = requireUser();
     let d = clean(item);
 
-    tx(() => {
-      let before = sql<{ stage: Stage }>(`select stage from deals where id = ${item.id} for update`).firstOrThrow();
+    db.tx(() => {
+      let before = db.query<{ stage: Stage }>`select stage from deals where id = ${item.id} for update`.firstOrThrow();
 
-      sql(
-        `update deals set name = ${d.name}, companyId = ${d.companyId}, value = ${d.value},
+      db.query`update deals set name = ${d.name}, companyId = ${d.companyId}, value = ${d.value},
            stage = ${d.stage}, closeOn = ${d.closeOn}::date, ownerId = ${d.ownerId},
            wonAt = case when ${d.stage} = 'won' then coalesce(wonAt, now()) end
-         where id = ${item.id}`,
-      );
+         where id = ${item.id}`;
 
       if (before.stage !== d.stage) {
-        sql(
-          `insert into activities (dealId, userId, kind, fromStage, toStage)
-           values (${item.id}, ${me.id}, 'stage', ${before.stage}, ${d.stage})`,
-        );
+        db.query`insert into activities (dealId, userId, kind, fromStage, toStage)
+           values (${item.id}, ${me.id}, 'stage', ${before.stage}, ${d.stage})`;
       }
     });
 
@@ -126,14 +116,14 @@ export let deals: LiveTable<Deal> = new LiveTable<Deal>({
 
   delete: (item) => {
     requireOwner();
-    sql(`delete from deals where id = ${item.id}`);
+    db.query`delete from deals where id = ${item.id}`;
   },
 });
 
-const ACTIVITY_COLUMNS = sql.raw(`
+const ACTIVITY_COLUMNS = sql`
   a.id, a.dealId, a.userId, a.kind, a.body, a.fromStage, a.toStage, a.createdAt,
   u.name as authorName, d.name as dealName
-`);
+`;
 
 /**
  * Timeline entries. The activities trigger notifies the table's channel, so a
@@ -141,15 +131,13 @@ const ACTIVITY_COLUMNS = sql.raw(`
  * without a view in hand.
  */
 export let activities: LiveTable<Activity> = new LiveTable<Activity>({
-  select: (p) => sql<Activity>(
-    `select ${ACTIVITY_COLUMNS}
+  select: (p) => sql`select ${ACTIVITY_COLUMNS}
      from activities a
      join deals d on d.id = a.dealId
      left join users u on u.id = a.userId
      where (${p.dealId ?? null}::uuid is null or a.dealId = ${p.dealId ?? null}::uuid)
      order by a.createdAt desc
      limit 200`,
-  ),
 
   insert: (item) => {
     let me = requireUser();
@@ -164,15 +152,13 @@ export let activities: LiveTable<Activity> = new LiveTable<Activity>({
       throw new ValidationError("write something to log");
     }
 
-    return sql<Activity>(
-      `with a as (
+    return db.query<Activity>`with a as (
          insert into activities (id, dealId, userId, kind, body)
          values (${item.id}, ${item.dealId}, ${me.id}, ${kind}, ${body})
          returning *
        )
        select ${ACTIVITY_COLUMNS}
-       from a join deals d on d.id = a.dealId left join users u on u.id = a.userId`,
-    ).firstOrThrow();
+       from a join deals d on d.id = a.dealId left join users u on u.id = a.userId`.firstOrThrow();
   },
 
   update: () => {
@@ -181,7 +167,7 @@ export let activities: LiveTable<Activity> = new LiveTable<Activity>({
 
   delete: (item) => {
     requireOwner();
-    sql(`delete from activities where id = ${item.id}`);
+    db.query`delete from activities where id = ${item.id}`;
   },
 });
 
@@ -197,8 +183,6 @@ export function companyDeals(companyId: string | null): DealSummary[] {
     return [];
   }
 
-  return sql<DealSummary>(
-    `select id, name, value, stage from deals where companyId = ${companyId}
-     order by array_position(array['lead','qualified','proposal','negotiation','won','lost']::dealStage[], stage), value desc`,
-  ).all();
+  return db.query<DealSummary>`select id, name, value, stage from deals where companyId = ${companyId}
+     order by array_position(array['lead','qualified','proposal','negotiation','won','lost']::dealStage[], stage), value desc`.all();
 }

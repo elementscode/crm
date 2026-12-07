@@ -1,4 +1,4 @@
-import { LiveTable, sql, ValidationError } from "@elements/app";
+import { LiveTable, sql, ValidationError, db } from "@elements/app";
 import { requireUser, requireOwner } from "./auth";
 
 export interface Contact {
@@ -14,19 +14,17 @@ export interface Contact {
   ownerName: string | null;
 }
 
-const COLUMNS = sql.raw(`
+const COLUMNS = sql`
   ct.id, ct.name, ct.email, ct.phone, ct.companyId, ct.ownerId, ct.notes, ct.createdAt,
   co.name as companyName, u.name as ownerName
-`);
+`;
 
 function contactById(id: string): Contact {
-  return sql<Contact>(
-    `select ${COLUMNS}
+  return db.query<Contact>`select ${COLUMNS}
      from contacts ct
      left join companies co on co.id = ct.companyId
      left join users u on u.id = ct.ownerId
-     where ct.id = ${id}`,
-  ).firstOrThrow();
+     where ct.id = ${id}`.firstOrThrow();
 }
 
 function clean(item: Partial<Contact>) {
@@ -47,22 +45,18 @@ function clean(item: Partial<Contact>) {
 }
 
 export let contacts: LiveTable<Contact> = new LiveTable<Contact>({
-  select: (p) => sql<Contact>(
-    `select ${COLUMNS}
+  select: (p) => sql`select ${COLUMNS}
      from contacts ct
      left join companies co on co.id = ct.companyId
      left join users u on u.id = ct.ownerId
      where (${p.companyId ?? null}::uuid is null or ct.companyId = ${p.companyId ?? null}::uuid)`,
-  ),
 
   insert: (item) => {
     let me = requireUser();
     let c = clean(item);
 
-    sql(
-      `insert into contacts (id, name, email, phone, companyId, ownerId, notes)
-       values (${item.id}, ${c.name}, ${c.email}, ${c.phone}, ${c.companyId}, ${c.ownerId ?? me.id}, ${c.notes})`,
-    );
+    db.query`insert into contacts (id, name, email, phone, companyId, ownerId, notes)
+       values (${item.id}, ${c.name}, ${c.email}, ${c.phone}, ${c.companyId}, ${c.ownerId ?? me.id}, ${c.notes})`;
 
     return contactById(item.id!);
   },
@@ -72,18 +66,16 @@ export let contacts: LiveTable<Contact> = new LiveTable<Contact>({
 
     let c = clean(item);
 
-    sql(
-      `update contacts set name = ${c.name}, email = ${c.email}, phone = ${c.phone},
+    db.query`update contacts set name = ${c.name}, email = ${c.email}, phone = ${c.phone},
          companyId = ${c.companyId}, ownerId = ${c.ownerId}, notes = ${c.notes}
-       where id = ${item.id}`,
-    );
+       where id = ${item.id}`;
 
     return contactById(item.id);
   },
 
   delete: (item) => {
     requireOwner();
-    sql(`delete from contacts where id = ${item.id}`);
+    db.query`delete from contacts where id = ${item.id}`;
   },
 });
 
@@ -103,13 +95,11 @@ export function csvField(value: unknown): string {
 }
 
 export function contactsCsv(): string {
-  let rows = sql<Contact>(
-    `select ${COLUMNS}
+  let rows = db.query<Contact>`select ${COLUMNS}
      from contacts ct
      left join companies co on co.id = ct.companyId
      left join users u on u.id = ct.ownerId
-     order by lower(ct.name)`,
-  ).all();
+     order by lower(ct.name)`.all();
 
   let header = ["Name", "Email", "Phone", "Company", "Owner", "Notes", "Created"];
   let lines = [header.map(csvField).join(",")];

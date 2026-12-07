@@ -1,4 +1,4 @@
-import { test, assert, equal, sql, AuthError, ForbiddenError } from "@elements/app";
+import { test, assert, equal, AuthError, ForbiddenError, db } from "@elements/app";
 import { deals, activities } from "./deals";
 import { makeUser, loginAs, makeDeal, thrown } from "./fixtures";
 
@@ -13,9 +13,7 @@ test("deals", async () => {
     let deal = view.get(id)!;
     view.update({ ...deal, stage: "proposal" });
 
-    let log = sql<{ kind: string; fromStage: string; toStage: string; userId: string }>(
-      `select kind, fromStage, toStage, userId from activities where dealId = ${id}`,
-    ).all();
+    let log = db.query<{ kind: string; fromStage: string; toStage: string; userId: string }>`select kind, fromStage, toStage, userId from activities where dealId = ${id}`.all();
 
     equal(log.length, 1);
     equal(log[0].kind, "stage");
@@ -33,8 +31,8 @@ test("deals", async () => {
     let view = deals.view();
     view.update({ ...view.get(id)!, value: 5000 });
 
-    equal(sql(`select 1 from activities where dealId = ${id}`).length, 0);
-    equal(sql<{ value: number }>(`select value from deals where id = ${id}`).firstOrThrow().value, 5000);
+    equal(db.query`select 1 from activities where dealId = ${id}`.length, 0);
+    equal(db.query<{ value: number }>`select value from deals where id = ${id}`.firstOrThrow().value, 5000);
   });
 
   test("winning stamps wonAt and leaving won clears it", async () => {
@@ -45,10 +43,10 @@ test("deals", async () => {
 
     let view = deals.view();
     view.update({ ...view.get(id)!, stage: "won" });
-    assert(sql<{ wonAt: Date | null }>(`select wonAt from deals where id = ${id}`).firstOrThrow().wonAt !== null, "wonAt set");
+    assert(db.query<{ wonAt: Date | null }>`select wonAt from deals where id = ${id}`.firstOrThrow().wonAt !== null, "wonAt set");
 
     view.update({ ...view.get(id)!, stage: "negotiation" });
-    equal(sql<{ wonAt: Date | null }>(`select wonAt from deals where id = ${id}`).firstOrThrow().wonAt, null);
+    equal(db.query<{ wonAt: Date | null }>`select wonAt from deals where id = ${id}`.firstOrThrow().wonAt, null);
   });
 
   test("a new deal belongs to whoever made it unless an owner is picked", async () => {
@@ -74,13 +72,13 @@ test("deals", async () => {
 
     let view = deals.view();
     assert((await thrown(() => view.delete(view.get(id)!))) instanceof ForbiddenError, "rep refused");
-    equal(sql(`select 1 from deals where id = ${id}`).length, 1);
+    equal(db.query`select 1 from deals where id = ${id}`.length, 1);
 
     loginAs(owner);
 
     let ownerView = deals.view();
     ownerView.delete(ownerView.get(id)!);
-    equal(sql(`select 1 from deals where id = ${id}`).length, 0);
+    equal(db.query`select 1 from deals where id = ${id}`.length, 0);
   });
 
   test("logging a call carries the author", async () => {

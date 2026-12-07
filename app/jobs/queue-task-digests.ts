@@ -1,4 +1,4 @@
-import { Job, sql } from "@elements/app";
+import { Job, db } from "@elements/app";
 import { SendTaskDigestJob } from "./send-task-digest";
 import { dayOf } from "#app/shared/services/format";
 
@@ -14,9 +14,7 @@ export class QueueTaskDigestsJob extends Job<QueueTaskDigestsJobFields> {
   run() {
     let day = this.fields.day ?? dayOf(new Date());
 
-    let owners = sql<{ ownerId: string }>(
-      `select distinct ownerId from tasks where dueOn = ${day}::date and not done and ownerId is not null`,
-    ).all();
+    let owners = db.query<{ ownerId: string }>`select distinct ownerId from tasks where dueOn = ${day}::date and not done and ownerId is not null`.all();
 
     for (let { ownerId } of owners) {
       new SendTaskDigestJob({ userId: ownerId, day }).schedule({ idempotencyKey: `task-digest:${ownerId}:${day}` });

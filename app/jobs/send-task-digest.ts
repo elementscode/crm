@@ -1,4 +1,4 @@
-import { Job, email, sql } from "@elements/app";
+import { Job, email, db } from "@elements/app";
 import { dueTasks } from "#app/shared/services/tasks";
 import TaskDigestEmail from "#app/emails/task-digest";
 
@@ -16,7 +16,7 @@ export class SendTaskDigestJob extends Job<SendTaskDigestJobFields> {
 
   run() {
     let { userId, day } = this.fields;
-    let user = sql<{ name: string; email: string }>(`select name, email from users where id = ${userId}`).first();
+    let user = db.query<{ name: string; email: string }>`select name, email from users where id = ${userId}`.first();
 
     if (!user) {
       return;

@@ -1,4 +1,4 @@
-import { LiveTable, sql, ValidationError } from "@elements/app";
+import { LiveTable, sql, ValidationError, db } from "@elements/app";
 import { requireUser, requireOwner } from "./auth";
 
 export interface Task {
@@ -15,20 +15,20 @@ export interface Task {
   dealName: string | null;
 }
 
-const COLUMNS = sql.raw(`
+const COLUMNS = sql`
   t.id, t.title, to_char(t.dueOn, 'YYYY-MM-DD') as dueOn, t.done, t.ownerId, t.contactId, t.dealId,
   t.createdAt, u.name as ownerName, c.name as contactName, d.name as dealName
-`);
+`;
 
-const FROM = sql.raw(`
+const FROM = sql`
   tasks t
   left join users u on u.id = t.ownerId
   left join contacts c on c.id = t.contactId
   left join deals d on d.id = t.dealId
-`);
+`;
 
 function taskById(id: string): Task {
-  return sql<Task>(`select ${COLUMNS} from ${FROM} where t.id = ${id}`).firstOrThrow();
+  return db.query<Task>`select ${COLUMNS} from ${FROM} where t.id = ${id}`.firstOrThrow();
 }
 
 function clean(item: Partial<Task>) {
@@ -61,21 +61,17 @@ function clean(item: Partial<Task>) {
  * and any team member may add or tick one off. Only the owner deletes.
  */
 export let tasks: LiveTable<Task> = new LiveTable<Task>({
-  select: (p) => sql<Task>(
-    `select ${COLUMNS} from ${FROM}
+  select: (p) => sql`select ${COLUMNS} from ${FROM}
      where (${p.contactId ?? null}::uuid is null or t.contactId = ${p.contactId ?? null}::uuid)
        and (${p.dealId ?? null}::uuid is null or t.dealId = ${p.dealId ?? null}::uuid)
        and (${p.ownerId ?? null}::uuid is null or t.ownerId = ${p.ownerId ?? null}::uuid)`,
-  ),
 
   insert: (item) => {
     let me = requireUser();
     let t = clean(item);
 
-    sql(
-      `insert into tasks (id, title, dueOn, done, ownerId, contactId, dealId)
-       values (${item.id}, ${t.title}, ${t.dueOn}::date, ${t.done}, ${t.ownerId ?? me.id}, ${t.contactId}, ${t.dealId})`,
-    );
+    db.query`insert into tasks (id, title, dueOn, done, ownerId, contactId, dealId)
+       values (${item.id}, ${t.title}, ${t.dueOn}::date, ${t.done}, ${t.ownerId ?? me.id}, ${t.contactId}, ${t.dealId})`;
 
     return taskById(item.id!);
   },
@@ -85,18 +81,16 @@ export let tasks: LiveTable<Task> = new LiveTable<Task>({
 
     let t = clean(item);
 
-    sql(
-      `update tasks set title = ${t.title}, dueOn = ${t.dueOn}::date, done = ${t.done},
+    db.query`update tasks set title = ${t.title}, dueOn = ${t.dueOn}::date, done = ${t.done},
          ownerId = ${t.ownerId}, contactId = ${t.contactId}, dealId = ${t.dealId}
-       where id = ${item.id}`,
-    );
+       where id = ${item.id}`;
 
     return taskById(item.id);
   },
 
   delete: (item) => {
     requireOwner();
-    sql(`delete from tasks where id = ${item.id}`);
+    db.query`delete from tasks where id = ${item.id}`;
   },
 });
 
@@ -109,8 +103,7 @@ export interface DueTask {
 
 /** One person's open tasks due on a given day, for the 8am email. */
 export function dueTasks(userId: string, day: string): DueTask[] {
-  return sql<DueTask>(
-    `select t.title, c.name as contactName, d.name as dealName,
+  return db.query<DueTask>`select t.title, c.name as contactName, d.name as dealName,
        coalesce(dc.name, cc.name) as companyName
      from tasks t
      left join contacts c on c.id = t.contactId
@@ -118,6 +111,5 @@ export function dueTasks(userId: string, day: string): DueTask[] {
      left join deals d on d.id = t.dealId
      left join companies dc on dc.id = d.companyId
      where t.ownerId = ${userId} and t.dueOn = ${day}::date and not t.done
-     order by t.createdAt, t.id`,
-  ).all();
+     order by t.createdAt, t.id`.all();
 }
