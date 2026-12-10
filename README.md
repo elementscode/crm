@@ -1,12 +1,10 @@
-![A CRM with a live pipeline board, built by Claude Code on Elements: the pipeline board with a column per stage, each with its deal count and total value, and deal cards showing company, value, close date and owning rep.](https://elements.dev/demos/01a0f399-f3bb-7c53-af59-10b9fa312a32/poster?v=d2083e8029b6)
+![A CRM built by Claude Code on Elements: the pipeline board with a column per stage, each with its deal count and total value, and deal cards showing company, value, close date and owning rep.](https://elements.dev/demos/01a0f399-f3bb-7c53-af59-10b9fa312a32/poster?v=d2083e8029b6)
 
-# A CRM with a live pipeline board, built by Claude Code on Elements
+# Build your own CRM
 
-> Dealwren is a full-stack app built with Claude Code on Elements.
+This repo is a finished CRM, built by Claude Code on Elements. Use this repo as a template. One command runs your own copy of the CRM, and you ask Claude Code for the changes you want.
 
-Contacts, companies and deals on a drag-and-drop pipeline board, with deal timelines, follow-up tasks, a morning task email and CSV export, all live.
-
-Use this demo as inspiration, or as the starting point for your own app. Your agent creates a new app with this one as the scaffold, and you prompt it to add whatever features you want. The [demo page](https://elements.dev/demos/01a0f399-f3bb-7c53-af59-10b9fa312a32) has the prompt that built this app.
+It has contacts, companies and deals on a drag-and-drop pipeline board, with deal timelines, follow-up tasks, a morning task email and CSV export, all live. The [demo page](https://elements.dev/demos/01a0f399-f3bb-7c53-af59-10b9fa312a32) has the prompt that built this app. The source is MIT licensed.
 
 ## Run it on your machine
 
