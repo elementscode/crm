@@ -4,7 +4,9 @@
 
 Elements CRM is an open source CRM for a sales team, with contacts, companies, a deal pipeline and follow-up tasks. Use the CRM as it is, or ask an AI agent such as Claude Code for each change your business needs.
 
-The app's code is open source and MIT licensed. You pay for the Elements tooling, and a free trial gets you started.
+**[Run Elements CRM](https://elements.dev/apps/crm).** The Elements CRM page has one command that installs Elements, creates your own copy of the CRM and starts it.
+
+The app's code is open source and MIT licensed. You pay for the Elements tooling, and a free trial gets you started. Need help? Write to hello@elements.dev.
 
 ## What Elements CRM does
 
@@ -14,10 +16,6 @@ The app's code is open source and MIT licensed. You pay for the Elements tooling
 - **Follow-up tasks.** Add a follow-up from any contact or deal. Each morning at 8am, each rep gets an email of the tasks due that day.
 - **Team dashboard.** Open pipeline, deals won this month, pipeline value by stage and open deals for each rep.
 - **Team accounts.** The owner invites reps by email. Only the owner can invite people or delete records.
-
-## Run Elements CRM
-
-The [Elements CRM page](https://elements.dev/apps/crm) has one command that installs Elements, creates your own copy of the CRM and starts it. Need help? Write to hello@elements.dev.
 
 ## Change it
 
