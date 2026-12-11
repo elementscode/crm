@@ -39,3 +39,5 @@ Elements is a build server, full stack framework, Postgres database and deployme
 - **Email.** Invites to new reps and the morning task email.
 - **RPC functions.** The browser calls server functions directly, such as the function that moves a deal to a new stage.
 - **Migrations.** SQL files define the tables and the sample data, and the build applies each file.
+
+The build server checks the agent's work as the agent builds: it type checks the server and browser code, applies migrations and reports each error to the agent. A security mistake, such as calling a server-only function from the browser, is a compile error. The agent reads the report and fixes its own mistakes before it tells you a feature is done. The same checks run on every feature you ask for next.
