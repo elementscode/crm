@@ -2,69 +2,19 @@
 
 # Elements CRM
 
-Elements CRM is an open source CRM for a sales team, with contacts, companies, a deal pipeline and follow-up tasks. One command runs your own copy. Use the CRM as it is, or ask an AI agent such as Claude Code for each change your business needs.
+Elements CRM is an open source CRM for a sales team, with contacts, companies, a deal pipeline and follow-up tasks. Use the CRM as it is, or ask an AI agent such as Claude Code for each change your business needs.
 
-It has contacts, companies and deals on a drag-and-drop pipeline board, with deal timelines, follow-up tasks, a morning task email and CSV export, all live. The [Elements CRM page](https://elements.dev/apps/crm) shows each screen.
+It has contacts, companies and deals on a drag-and-drop pipeline board, with deal timelines, follow-up tasks, a morning task email and CSV export, all live.
 
 The app's code is open source and MIT licensed. You pay for the Elements tooling, and a free trial gets you started.
 
-## Run it on your machine
+## Run Elements CRM
 
-Use a terminal or VS Code. Both end with your own copy of this app running.
-
-### Terminal
-
-Paste this into a terminal. It installs Elements, creates your copy of this app in a folder named `crm` and starts it.
-
-macOS and Linux:
-
-```bash
-curl -fsSL "https://elements.dev/install?create=crm&from=crm" | sh
-```
-
-Windows, in PowerShell:
-
-```powershell
-irm "https://elements.dev/install.ps1?create=crm&from=crm" | iex
-```
-
-If Elements is already installed:
-
-```bash
-elements create crm -from=elementscode/crm
-cd crm
-elements start
-```
-
-### VS Code
-
-**1. Install Elements.** In VS Code, choose Terminal › New Terminal from the menu, paste the command for your system and press Enter.
-
-macOS and Linux:
-
-```bash
-curl -fsSL https://elements.dev/install | sh
-```
-
-Windows:
-
-```powershell
-irm https://elements.dev/install.ps1 | iex
-```
-
-**2. Create your copy of this app.** Still in VS Code, open the command palette (Shift+Command+P on a Mac, Ctrl+Shift+P on Windows and Linux), type `new app`, select **Elements: New App** and press Enter. Paste this into the name box and press Enter:
-
-```text
-crm -from=elementscode/crm
-```
-
-Your copy of this app opens in VS Code and starts. The files are on the left, the running app is in the middle, and the terminal and Claude Code are on the right.
-
-The [getting started guide](https://elements.dev/man/start/setup) shows each step with screenshots. Need help? Write to hello@elements.dev.
+The [Elements CRM page](https://elements.dev/apps/crm) has one command that installs Elements, creates your own copy of the CRM and starts it. Need help? Write to hello@elements.dev.
 
 ## Change it
 
-Open the `crm` folder in your agent and ask for a change in plain words. For example:
+Open your copy in your agent and ask for a change in plain words. For example:
 
 ```text
 Add a quote to each deal, with line items and a total. Let a rep download the quote as a PDF.
