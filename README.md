@@ -8,7 +8,7 @@ Elements CRM is an open source CRM for a sales team, with contacts, companies, a
 
 The app's code is open source and MIT licensed. You pay for the Elements tooling, and a free trial gets you started. Need help? Write to hello@elements.dev.
 
-## What Elements CRM does
+## Features
 
 - **Pipeline board.** Drag a deal from one stage to the next. Each stage shows its deal count and total value, and everyone on the team sees the deal move.
 - **Contacts and companies.** Search contacts by name, email, phone or company, and export the list as CSV.
