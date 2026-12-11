@@ -17,16 +17,6 @@ The app's code is open source and MIT licensed. You pay for the Elements tooling
 - **Team dashboard.** Open pipeline, deals won this month, pipeline value by stage and open deals for each rep.
 - **Team accounts.** The owner invites reps by email. Only the owner can invite people or delete records.
 
-## Change it
-
-Open your copy in your agent and ask for a change in plain words. For example:
-
-```text
-Add a quote to each deal, with line items and a total. Let a rep download the quote as a PDF.
-```
-
-You can also point your agent at the repository of another Elements app and ask for one of its features in your CRM. The combined app uses one database.
-
 ## Built with Elements
 
 You continue building the CRM with your own AI agent and the Elements tooling.
