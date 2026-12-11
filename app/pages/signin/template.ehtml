@@ -47,8 +47,8 @@ function onUseLogin(form: SigninForm, login: DemoLogin) {
   private form: SigninForm = { email: "", password: "", error: "", busy: false },
 )>
   <head>
-    <title>Sign in · dealwren</title>
-    <meta name="description" content="Sign in to your team's dealwren.">
+    <title>Sign in · CRM</title>
+    <meta name="description" content="Sign in to your team's CRM.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>
@@ -56,7 +56,7 @@ function onUseLogin(form: SigninForm, login: DemoLogin) {
       <div class="signin-panel stack is-lg">
         <div class="signin-brand row">
           <Mark />
-          dealwren
+          CRM
         </div>
 
         <div class="card signin-card">

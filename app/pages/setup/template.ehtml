@@ -30,14 +30,14 @@ function onSubmit(form: SetupForm) {
   private form: SetupForm = { name: "", email: "", password: "", error: "", busy: false },
 )>
   <head>
-    <title>Set up your team · dealwren</title>
+    <title>Set up your team · CRM</title>
     <meta name="description" content="Create the owner account for your team.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>
     <main class="signin-main center">
       <div class="signin-panel stack is-lg">
-        <div class="signin-brand row"><Mark /> dealwren</div>
+        <div class="signin-brand row"><Mark /> CRM</div>
 
         <div class="card signin-card">
           <div class="card-body">

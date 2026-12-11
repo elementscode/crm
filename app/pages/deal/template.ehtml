@@ -135,7 +135,7 @@ function onDelete(deals: LiveView<Deal>, deal: Deal) {
   private composer: Composer = { kind: "note", body: "", error: "" } as Composer,
 )>
   <head>
-    <title>{deals.get(dealId)?.name ?? "Deal"} · dealwren</title>
+    <title>{deals.get(dealId)?.name ?? "Deal"} · CRM</title>
     <meta name="description" content="Deal timeline and follow-ups.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

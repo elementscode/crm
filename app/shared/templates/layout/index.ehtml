@@ -19,11 +19,11 @@ function onSignout() {
 
 <Layout (me: Me, active: Section)>
   <SidebarProvider class="shell" shortcut="" cookie="">
-    <Sidebar collapsible="offcanvas" label="dealwren">
+    <Sidebar collapsible="offcanvas" label="CRM">
       <SidebarHeader>
         <a href="/" class="shell-brand">
           <Mark />
-          <span>dealwren</span>
+          <span>CRM</span>
         </a>
       </SidebarHeader>
 
@@ -91,7 +91,7 @@ function onSignout() {
         <SidebarTrigger label="Open menu" />
         <a href="/" class="shell-brand">
           <Mark />
-          <span>dealwren</span>
+          <span>CRM</span>
         </a>
       </header>
 

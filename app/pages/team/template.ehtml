@@ -59,7 +59,7 @@ export function invite(address: string): PendingInvite[] {
 
   email({
     to,
-    subject: `${me.name} invited you to dealwren`,
+    subject: `${me.name} invited you to the team's CRM`,
     body: new InviteEmail({ invitedBy: me.name, acceptUrl: `/invite/${row.token}` }),
   });
 
@@ -116,7 +116,7 @@ function onSendDigests(state: DigestState) {
   private digest: DigestState = { note: "" },
 )>
   <head>
-    <title>Team · dealwren</title>
+    <title>Team · CRM</title>
     <meta name="description" content="Who is on the team, and inviting reps.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

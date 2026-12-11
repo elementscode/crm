@@ -67,7 +67,7 @@ function onDelete(companies: LiveView<Company>, c: Company) {
   edit: CompanyEdit,
 )>
   <head>
-    <title>{companies.get(companyId)?.name ?? "Company"} · dealwren</title>
+    <title>{companies.get(companyId)?.name ?? "Company"} · CRM</title>
     <meta name="description" content="A company's contacts and deals.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

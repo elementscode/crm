@@ -105,7 +105,7 @@ function onCreate(form: DealForm, deals: LiveView<Deal>, companies: CompanyOptio
   private who: string = "",
 )>
   <head>
-    <title>Pipeline · dealwren</title>
+    <title>Pipeline · CRM</title>
     <meta name="description" content="The team's deals by stage.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

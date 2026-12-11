@@ -38,7 +38,7 @@ export function exportCsv(req: Request, res: Response) {
   let day = new Date().toISOString().slice(0, 10);
 
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
-  res.setHeader("Content-Disposition", `attachment; filename="dealwren-contacts-${day}.csv"`);
+  res.setHeader("Content-Disposition", `attachment; filename="crm-contacts-${day}.csv"`);
   res.setHeader("Cache-Control", "no-store");
   res.end(contactsCsv());
 }

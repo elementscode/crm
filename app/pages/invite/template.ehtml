@@ -32,14 +32,14 @@ function onSubmit(form: AcceptForm, token: string) {
   private form: AcceptForm = { name: "", password: "", error: "", busy: false },
 )>
   <head>
-    <title>Join the team · dealwren</title>
-    <meta name="description" content="Accept your dealwren invite.">
+    <title>Join the team · CRM</title>
+    <meta name="description" content="Accept the invite to your team's CRM.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
   <body>
     <main class="signin-main center">
       <div class="signin-panel stack is-lg">
-        <div class="signin-brand row"><Mark /> dealwren</div>
+        <div class="signin-brand row"><Mark /> CRM</div>
 
         <div class="card signin-card">
           <div class="card-body">

@@ -23,7 +23,7 @@ function about(t: DueTask): string {
       </ul>
       <p><a class="email-button" href="/tasks">Open your tasks</a></p>
       <div class="email-footer">
-        <p>dealwren · sent every morning you have something due</p>
+        <p>CRM · sent every morning you have something due</p>
       </div>
     </div>
   </body>

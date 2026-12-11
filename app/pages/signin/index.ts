@@ -4,9 +4,9 @@ import html, { DemoLogin } from "./template";
 
 /** The seeded team. */
 const DEMO_LOGINS: DemoLogin[] = [
-  { name: "Maya Ortiz", role: "owner", email: "maya@dealwren.test", password: "wren-owner-demo" },
-  { name: "Sam Patel", role: "rep", email: "sam@dealwren.test", password: "wren-rep-demo" },
-  { name: "Jordan Lee", role: "rep", email: "jordan@dealwren.test", password: "wren-rep-demo" },
+  { name: "Maya Ortiz", role: "owner", email: "maya@crm.test", password: "wren-owner-demo" },
+  { name: "Sam Patel", role: "rep", email: "sam@crm.test", password: "wren-rep-demo" },
+  { name: "Jordan Lee", role: "rep", email: "jordan@crm.test", password: "wren-rep-demo" },
 ];
 
 export default function route(req: Request, res: Response) {

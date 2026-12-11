@@ -97,7 +97,7 @@ function onDelete(contacts: LiveView<Contact>, removal: Removal) {
   private removal: Removal = { open: false, contact: null },
 )>
   <head>
-    <title>Contacts · dealwren</title>
+    <title>Contacts · CRM</title>
     <meta name="description" content="Everyone the team is talking to.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
@@ -109,7 +109,7 @@ function onDelete(contacts: LiveView<Contact>, removal: Removal) {
           <p class="lede">{contacts.length} people across {companies.length} companies.</p>
         </div>
         <div class="row" style={{ gap: "0.5rem" }}>
-          <Button e:if={me.role === "owner"} href="/contacts.csv" attrs={{ download: "dealwren-contacts.csv" }}>Export CSV</Button>
+          <Button e:if={me.role === "owner"} href="/contacts.csv" attrs={{ download: "crm-contacts.csv" }}>Export CSV</Button>
           <Button variant="primary" onclick={() => form.open = !form.open}>New contact</Button>
         </div>
       </header>

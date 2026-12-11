@@ -123,7 +123,7 @@ function dueNow(tasks: LiveView<Task>): number {
   members: Member[],
 )>
   <head>
-    <title>Dashboard · dealwren</title>
+    <title>Dashboard · CRM</title>
     <meta name="description" content="Pipeline at a glance.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

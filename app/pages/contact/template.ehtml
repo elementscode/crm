@@ -78,7 +78,7 @@ function onDelete(contacts: LiveView<Contact>, c: Contact) {
   edit: ContactEdit,
 )>
   <head>
-    <title>{contacts.get(contactId)?.name ?? "Contact"} · dealwren</title>
+    <title>{contacts.get(contactId)?.name ?? "Contact"} · CRM</title>
     <meta name="description" content="Contact details and follow-ups.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>
