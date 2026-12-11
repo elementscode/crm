@@ -1,4 +1,4 @@
-![Elements CRM: the pipeline board with a column per stage, each with its deal count and total value, and deal cards showing company, value, close date and owning rep.](https://elements.dev/demos/01a0f399-f3bb-7c53-af59-10b9fa312a32/poster?v=d2083e8029b6)
+![Elements CRM: the pipeline board with a column per stage, each with its deal count and total value, and deal cards showing company, value, close date and owning rep.](.github/elements-crm.png)
 
 # Elements CRM
 
