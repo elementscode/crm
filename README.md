@@ -4,9 +4,16 @@
 
 Elements CRM is an open source CRM for a sales team, with contacts, companies, a deal pipeline and follow-up tasks. Use the CRM as it is, or ask an AI agent such as Claude Code for each change your business needs.
 
-It has contacts, companies and deals on a drag-and-drop pipeline board, with deal timelines, follow-up tasks, a morning task email and CSV export, all live.
-
 The app's code is open source and MIT licensed. You pay for the Elements tooling, and a free trial gets you started.
+
+## What Elements CRM does
+
+- **Pipeline board.** Drag a deal from one stage to the next. Each stage shows its deal count and total value, and everyone on the team sees the deal move.
+- **Contacts and companies.** Search contacts by name, email, phone or company, and export the list as CSV.
+- **Deal timelines.** Each deal keeps its notes, logged emails and stage changes in the order they happened.
+- **Follow-up tasks.** Add a follow-up from any contact or deal. Each morning at 8am, each rep gets an email of the tasks due that day.
+- **Team dashboard.** Open pipeline, deals won this month, pipeline value by stage and open deals for each rep.
+- **Team accounts.** The owner invites reps by email. Only the owner can invite people or delete records.
 
 ## Run Elements CRM
 
