@@ -31,6 +31,8 @@ You can also point your agent at the repository of another Elements app and ask 
 
 ## Built with Elements
 
+You continue building the CRM with your own AI agent and the Elements tooling.
+
 Elements is a build server, full stack framework, Postgres database and deployment, engineered as one system. Elements CRM is built with these parts of Elements:
 
 - **Sign-in and sessions.** Owner and rep accounts, and the invite link that signs a new rep in.
