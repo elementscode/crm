@@ -29,20 +29,17 @@ Add a quote to each deal, with line items and a total. Let a rep download the qu
 
 You can also point your agent at the repository of another Elements app and ask for one of its features in your CRM. The combined app uses one database.
 
-## How it's built
+## Built with Elements
 
-The CRM needed owner and rep accounts, email invites, a pipeline board and deal timelines that update for everyone on the team, a CSV export, and a morning email of each rep's tasks. Each of those is a part of Elements, so the agent spent its 25 minutes on the CRM itself.
+Elements is a build server, full stack framework, Postgres database and deployment, engineered as one system. Elements CRM is built with these parts of Elements:
 
-- **Live records.** Deals, timeline entries, contacts, companies and tasks are LiveTables. Dragging a deal to a new stage saves it and logs the stage change on the deal's timeline in one transaction, and a database trigger broadcasts each timeline entry, so the move shows on every open board, timeline and dashboard.
-
-- **Morning task emails.** A one-line cron schedule runs a job at 8am that queues one email per rep listing the follow-ups due that day, keyed so each rep gets one email a day.
-
-- **Invites by email.** The owner invites a rep by email from an `@rpc` function, and the invite link signs the new rep in.
-
-- **Owner-only actions.** One guard on the signed-in user's role lets only the owner delete records or invite, and the owner downloads contacts as CSV.
-
-- **Data from SQL files.** Migrations define the schema, seed an owner, two reps, five companies, ten contacts and fifteen deals that each have a timeline and tasks, and add the timeline trigger. The build server applied each migration when its file was saved.
+- **Sign-in and sessions.** Owner and rep accounts, and the invite link that signs a new rep in.
+- **Live tables.** Deals, contacts, companies and tasks update on every open screen when one person changes them.
+- **Jobs and cron.** A scheduled job sends each rep the morning email of the tasks due that day.
+- **Email.** Invites to new reps and the morning task email.
+- **RPC functions.** The browser calls server functions directly, such as the function that moves a deal to a new stage.
+- **Migrations.** SQL files define the tables and the sample data, and the build applies each file.
 
 ## Why Elements
 
-Elements is a build server, full stack framework, Postgres database and deployment, engineered as one system. The build server checks the agent's work as the agent builds: it type checks the server and browser code, applies migrations and reports each error to the agent. A security mistake, such as calling a server-only function from the browser, is a compile error. The agent reads the report and fixes its own mistakes before it tells you a feature is done. The same checks run on every feature you ask for next.
+The build server checks the agent's work as the agent builds: it type checks the server and browser code, applies migrations and reports each error to the agent. A security mistake, such as calling a server-only function from the browser, is a compile error. The agent reads the report and fixes its own mistakes before it tells you a feature is done. The same checks run on every feature you ask for next.
